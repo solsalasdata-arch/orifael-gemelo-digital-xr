@@ -485,7 +485,7 @@ function Welcome() {
   )
 }
 
-export function HUD() {
+export function HUD({ onBack }: { onBack?: () => void }) {
   const hudOpen = useStore((s) => s.hudOpen)
   const mode = useStore((s) => s.mode)
   const flight = useStore((s) => s.flight)
@@ -506,12 +506,22 @@ export function HUD() {
       {!inXR && (
         <>
           <div className="absolute top-3 bottom-3 left-3 flex min-h-0 flex-col items-start gap-2">
-            <button
-              onClick={() => useStore.getState().toggleHud()}
-              className="glass pointer-events-auto rounded-[4px] px-3 py-1.5 text-[12px] font-semibold text-mint hover:text-white"
-            >
-              {hudOpen ? '◂ Ocultar panel' : '▸ Panel de control'}
-            </button>
+            <div className="flex gap-2">
+              <button
+                onClick={() => useStore.getState().toggleHud()}
+                className="glass pointer-events-auto rounded-[4px] px-3 py-1.5 text-[12px] font-semibold text-mint hover:text-white"
+              >
+                {hudOpen ? '◂ Ocultar panel' : '▸ Panel de control'}
+              </button>
+              {onBack && (
+                <button
+                  onClick={onBack}
+                  className="glass pointer-events-auto relative z-[60] rounded-[4px] px-3 py-1.5 text-[12px] font-semibold text-slate-300 hover:text-white"
+                >
+                  ← Volver<span className="hidden sm:inline"> a Presentación</span>
+                </button>
+              )}
+            </div>
             {hudOpen && <Panel />}
           </div>
           <div className="absolute top-3 right-3 hidden sm:block">

@@ -1,35 +1,40 @@
-import { Canvas } from '@react-three/fiber'
-import { XR } from '@react-three/xr'
-import { Suspense } from 'react'
-import * as THREE from 'three'
-import { Experience } from './scene/Experience'
-import { HUD } from './ui/HUD'
-import { LOW_POWER } from './device'
-import { xrStore } from './xr'
+import { lazy, Suspense, useCallback, useState } from 'react'
+import { LandingPage } from './components/LandingPage'
 
+const Viewer3D = lazy(() => import('./Viewer3D'))
+
+type View = 'landing' | 'viewer'
+
+const initialView = (): View =>
+  new URLSearchParams(window.location.search).get('view') === '3d' ? 'viewer' : 'landing'
+
+function setViewParam(view: View) {
+  const url = new URL(window.location.href)
+  if (view === 'viewer') url.searchParams.set('view', '3d')
+  else url.searchParams.delete('view')
+  window.history.replaceState(null, '', url)
+}
 
 export default function App() {
+  const [view, setView] = useState<View>(initialView)
+  const go = useCallback((v: View) => {
+    setViewParam(v)
+    setView(v)
+  }, [])
+
+  if (view === 'landing') return <LandingPage onEnter={() => go('viewer')} />
+
   return (
     <div className="relative h-full w-full">
-      <Canvas
-        className="no-select"
-        shadows="percentage"
-        dpr={LOW_POWER ? [1, 1.25] : [1, 1.75]}
-        gl={{ antialias: !LOW_POWER, powerPreference: LOW_POWER ? 'default' : 'high-performance' }}
-        camera={{ fov: 70, near: 0.05, far: 900, position: [0, 1.7, 30] }}
-        onCreated={({ gl }) => {
-          gl.toneMapping = THREE.ACESFilmicToneMapping
-          gl.toneMappingExposure = 1.0
-          gl.domElement.addEventListener('webglcontextlost', () => window.setTimeout(() => window.location.reload(), 600))
-        }}
+      <Suspense
+        fallback={
+          <div className="flex h-full items-center justify-center bg-[#090D16] font-mono text-sm tracking-widest text-[#6EE7B7]">
+            CARGANDO GEMELO DIGITAL…
+          </div>
+        }
       >
-        <XR store={xrStore}>
-          <Suspense fallback={null}>
-            <Experience />
-          </Suspense>
-        </XR>
-      </Canvas>
-      <HUD />
+        <Viewer3D onBack={() => go('landing')} />
+      </Suspense>
     </div>
   )
 }
