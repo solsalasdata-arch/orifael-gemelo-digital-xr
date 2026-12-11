@@ -94,6 +94,11 @@ test('walks with the keyboard after capturing the mouse', async ({ page }) => {
   } finally {
     await page.keyboard.up('ArrowDown')
   }
+  const photo = page.getByRole('button', { name: 'Foto del lugar' })
+  await photo.focus()
+  await expect(page.getByText('ESC para liberar el mouse')).toBeVisible()
+  await page.keyboard.press('Space')
+  await expect(page.getByRole('dialog')).toBeVisible()
 })
 
 test('opens a shared tour stop and provides quick navigation on narrow screens', async ({ page }) => {
