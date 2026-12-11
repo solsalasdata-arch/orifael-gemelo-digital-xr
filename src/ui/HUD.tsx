@@ -44,7 +44,7 @@ function fmt(n: number) {
   return String(n)
 }
 
-function Stats() {
+function Stats({ firstFrameMs }: { firstFrameMs?: number }) {
   const s = useStore((st) => st.stats)
   const fpsColor = s.fps >= 50 ? 'text-mint' : s.fps >= 30 ? 'text-amber-300' : 'text-rose-400'
   return (
@@ -62,6 +62,7 @@ function Stats() {
         <div className="text-lg font-bold text-white">{s.calls}</div>
       </div>
       <p className="col-span-3 text-[10px] text-slate-400">Tiempo por cuadro · p50 {s.p50.toFixed(1)} ms · p95 {s.p95.toFixed(1)} ms</p>
+      {firstFrameMs !== undefined && <p className="col-span-3 text-[10px] text-slate-400">Primer cuadro 3D · {Math.round(firstFrameMs)} ms</p>}
     </div>
   )
 }
@@ -107,7 +108,7 @@ function MediaGallery() {
   )
 }
 
-function Panel() {
+function Panel({ firstFrameMs }: { firstFrameMs?: number }) {
   const mode = useStore((s) => s.mode)
   const bim = useStore((s) => s.bim)
   const cutRoof = useStore((s) => s.cutRoof)
@@ -259,7 +260,7 @@ function Panel() {
       </Section>
 
       <Section title="Rendimiento en tiempo real">
-        <Stats />
+        <Stats firstFrameMs={firstFrameMs} />
       </Section>
     </div>
   )
@@ -486,7 +487,7 @@ function Welcome() {
   )
 }
 
-export function HUD({ onBack }: { onBack?: () => void }) {
+export function HUD({ onBack, firstFrameMs }: { onBack?: () => void; firstFrameMs?: number }) {
   const hudOpen = useStore((s) => s.hudOpen)
   const mode = useStore((s) => s.mode)
   const flight = useStore((s) => s.flight)
@@ -523,7 +524,7 @@ export function HUD({ onBack }: { onBack?: () => void }) {
                 </button>
               )}
             </div>
-            {hudOpen && <Panel />}
+            {hudOpen && <Panel firstFrameMs={firstFrameMs} />}
           </div>
           <div className="absolute top-3 right-3 hidden sm:block">
             <MiniMap />

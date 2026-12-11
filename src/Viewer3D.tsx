@@ -38,16 +38,16 @@ function WatchContext({ onFailure }: { onFailure: () => void }) {
 function markSceneReady() {
   performance.mark('orifael:scene-ready')
   if (performance.getEntriesByName('orifael:viewer-requested', 'mark').length) {
-    performance.measure('orifael:viewer-to-scene', 'orifael:viewer-requested', 'orifael:scene-ready')
+    return performance.measure('orifael:viewer-to-scene', 'orifael:viewer-requested', 'orifael:scene-ready').duration
   }
 }
 
 export default function Viewer3D({ onBack }: { onBack: () => void }) {
   const [attempt, setAttempt] = useState<WebGLAttempt>('initial')
-  const [ready, setReady] = useState(false)
+  const [ready, setReady] = useState<{ firstFrameMs?: number } | null>(null)
   const lowPower = LOW_POWER || attempt === 'lite'
   const onFailure = useCallback(() => {
-    setReady(false)
+    setReady(null)
     if (document.pointerLockElement) document.exitPointerLock()
     xrStore.getState().session?.end().catch(() => undefined)
     useStore.setState({
@@ -89,7 +89,7 @@ export default function Viewer3D({ onBack }: { onBack: () => void }) {
           <WatchContext onFailure={onFailure} />
           <XR store={xrStore}>
             <Suspense fallback={null}>
-              <Experience lowPower={lowPower} onReady={() => { markSceneReady(); setReady(true) }} />
+              <Experience lowPower={lowPower} onReady={() => setReady({ firstFrameMs: markSceneReady() })} />
             </Suspense>
           </XR>
         </Canvas>
@@ -100,7 +100,7 @@ export default function Viewer3D({ onBack }: { onBack: () => void }) {
           <button onClick={onBack} className="rounded border border-mint px-4 py-2">Volver a presentación</button>
         </div>
       )}
-      {ready && <HUD onBack={onBack} />}
+      {ready && <HUD onBack={onBack} firstFrameMs={ready.firstFrameMs} />}
     </div>
   )
 }

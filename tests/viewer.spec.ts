@@ -12,6 +12,7 @@ test('opens the deep link and returns to the presentation', async ({ page }) => 
     }, 0),
   }))
   console.log('Viewer baseline:', metrics)
+  await expect(page.getByText(`Primer cuadro 3D · ${metrics.firstFrameMs} ms`)).toBeAttached()
   await page.getByRole('button', { name: /Volver.*Presentación/i }).click()
   await expect(page.getByRole('heading', { name: /Del Espacio Físico/ })).toBeVisible()
   await expect(page).not.toHaveURL(/view=3d/)
