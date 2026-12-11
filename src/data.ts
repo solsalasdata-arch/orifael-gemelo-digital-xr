@@ -19,7 +19,7 @@ export const WAYPOINTS: Waypoint[] = [
   { id: 1, title: 'Acceso Gdor. Tello 437', subtitle: 'Frente de 13 m · portón principal y portón con puerta de escape', pos: [0.2, EYE, 23.2], look: [0.2, 2.7, 14] },
   { id: 2, title: 'Pasillo Central de Stock', subtitle: 'Nave única · apilador WIEBEL · estanterías izq. · bebidas der.', pos: [-1.6, EYE, 9.2], look: [-0.8, 1.5, -10] },
   { id: 3, title: 'Estructura de Cubierta (Losa y Vigas)', subtitle: 'Vista elevada a 3,6 m bajo la losa de H°A°', pos: [-1.4, 3.6, 6.5], look: [0.4, 4.6, -6] },
-  { id: 4, title: 'Zona de Despacho', subtitle: 'Despacho · patio trasero no techado', pos: [-0.4, EYE, -3.6], look: [1.4, 1.2, -14] },
+  { id: 4, title: 'Zona de Despacho', subtitle: 'Despacho · patio trasero no techado', pos: [-0.4, EYE, -4], look: [1.4, 1.2, -14] },
 ]
 
 export const XR_WAYPOINTS = WAYPOINTS.filter(({ pos }) => pos[1] === EYE)
