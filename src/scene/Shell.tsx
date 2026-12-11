@@ -1,4 +1,4 @@
-import { MeshReflectorMaterial } from '@react-three/drei'
+import { Edges, MeshReflectorMaterial } from '@react-three/drei'
 import { useMemo } from 'react'
 import * as THREE from 'three'
 import {
@@ -219,7 +219,11 @@ function Gates() {
   if (bim) return closed ? (
     <group>
       {[g1, g2].map((gate) => (
-        <B key={gate.x0} p={[(gate.x0 + gate.x1) / 2, gate.h / 2, z]} s={[gate.x1 - gate.x0, gate.h, 0.08]} m={bimWallMat()} cast={false} />
+        <mesh key={gate.x0} position={[(gate.x0 + gate.x1) / 2, gate.h / 2, z]}>
+          <boxGeometry args={[gate.x1 - gate.x0, gate.h, 0.08]} />
+          <meshBasicMaterial color="#fbbf24" transparent opacity={0.32} depthWrite={false} toneMapped={false} />
+          <Edges color="#fbbf24" lineWidth={2} toneMapped={false} />
+        </mesh>
       ))}
     </group>
   ) : null
