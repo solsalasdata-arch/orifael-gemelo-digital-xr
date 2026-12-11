@@ -35,6 +35,13 @@ function WatchContext({ onFailure }: { onFailure: () => void }) {
   return null
 }
 
+function markSceneReady() {
+  performance.mark('orifael:scene-ready')
+  if (performance.getEntriesByName('orifael:viewer-requested', 'mark').length) {
+    performance.measure('orifael:viewer-to-scene', 'orifael:viewer-requested', 'orifael:scene-ready')
+  }
+}
+
 export default function Viewer3D({ onBack }: { onBack: () => void }) {
   const [attempt, setAttempt] = useState<WebGLAttempt>('initial')
   const [ready, setReady] = useState(false)
@@ -82,7 +89,7 @@ export default function Viewer3D({ onBack }: { onBack: () => void }) {
           <WatchContext onFailure={onFailure} />
           <XR store={xrStore}>
             <Suspense fallback={null}>
-              <Experience lowPower={lowPower} onReady={setReady} />
+              <Experience lowPower={lowPower} onReady={() => { markSceneReady(); setReady(true) }} />
             </Suspense>
           </XR>
         </Canvas>

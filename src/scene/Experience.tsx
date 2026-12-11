@@ -148,17 +148,17 @@ function CameraInit() {
   return null
 }
 
-function SceneReady({ onReady }: { onReady: (ready: boolean) => void }) {
+function SceneReady({ onReady }: { onReady: () => void }) {
   const sent = useRef(false)
   useFrame(() => {
     if (sent.current) return
     sent.current = true
-    onReady(true)
+    onReady()
   })
   return null
 }
 
-export function Experience({ lowPower, onReady }: { lowPower: boolean; onReady: (ready: boolean) => void }) {
+export function Experience({ lowPower, onReady }: { lowPower: boolean; onReady: () => void }) {
   const clay = useStore((s) => s.clay)
   return (
     <>

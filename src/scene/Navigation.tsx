@@ -292,12 +292,14 @@ function XRStateSync() {
 function PerfTracker() {
   const { gl, camera } = useThree()
   const acc = useRef({ frames: 0, t: 0, pt: 0, tris: 0, calls: 0 })
+  const samples = useRef<number[]>([])
   useEffect(() => {
     gl.info.autoReset = false
   }, [gl])
   useFrame((_, dt) => {
     const a = acc.current
     a.frames++
+    samples.current.push(dt * 1000)
     a.t += dt
     a.pt += dt
     a.tris = gl.info.render.triangles
@@ -310,9 +312,12 @@ function PerfTracker() {
       useStore.setState({ player: { x: camera.position.x, y: camera.position.y, z: camera.position.z, dx: d.x, dz: d.z } })
     }
     if (a.t > 0.5) {
+      const sorted = samples.current.sort((a, b) => a - b)
+      const percentile = (p: number) => sorted[Math.ceil(p * sorted.length) - 1]
       useStore.setState({
-        stats: { fps: Math.round(a.frames / a.t), tris: a.tris, calls: a.calls, geometries: gl.info.memory.geometries, textures: gl.info.memory.textures },
+        stats: { fps: Math.round(a.frames / a.t), p50: percentile(0.5), p95: percentile(0.95), tris: a.tris, calls: a.calls, geometries: gl.info.memory.geometries, textures: gl.info.memory.textures },
       })
+      samples.current.length = 0
       a.frames = 0
       a.t = 0
     }

@@ -61,6 +61,7 @@ function Stats() {
         <div className="text-[10px] text-slate-400">Draw calls</div>
         <div className="text-lg font-bold text-white">{s.calls}</div>
       </div>
+      <p className="col-span-3 text-[10px] text-slate-400">Tiempo por cuadro · p50 {s.p50.toFixed(1)} ms · p95 {s.p95.toFixed(1)} ms</p>
     </div>
   )
 }
