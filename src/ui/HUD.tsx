@@ -3,7 +3,7 @@ import {
   BEV_PALLETS, CRATE_WALL, FRONT, GATE1_X, HALF_D, BATH, HOTSPOTS, KITCHEN, MEDIA, METRICS, ROOF_Z0, OFFICE, PHOTOS, PHOTO_KEYS, PICKUP, SALON, SHELF_RUN, SIDEWALK, STACKER, STREET, VIDEO, WAYPOINTS, ZONES, ZONE_HOTSPOT,
   mediaIndex, thumbSrc, zoneAt, type Zone,
 } from '../data'
-import { isBlocked } from '../scene/Navigation'
+import { isBlocked } from '../scene/collisions'
 import { useStore } from '../store'
 import { xrStore } from '../xr'
 import { Viewer } from './Viewer'
@@ -274,8 +274,8 @@ function MiniMap() {
     const m = g?.getScreenCTM()
     if (!m) return
     const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse())
-    if (isBlocked(pt.x, pt.y)) return
     const s = useStore.getState()
+    if (isBlocked(pt.x, pt.y, s.gatesClosed)) return
     const len = Math.hypot(p.dx, p.dz) || 1
     s.flyTo({ label: `Ir a ${zoneAt(pt.x, pt.y)}`, pos: [pt.x, s.eye, pt.y], look: [pt.x + (p.dx / len) * 5, s.eye, pt.y + (p.dz / len) * 5], toMode: 'walk', eye: s.eye })
   }

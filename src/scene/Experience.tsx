@@ -1,4 +1,3 @@
-import { LOW_POWER } from '../device'
 import { ContactShadows, Environment } from '@react-three/drei'
 import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
@@ -88,7 +87,7 @@ const SUN_POS: [number, number, number] = [SUN_DIR[0] * 60, SUN_DIR[1] * 60, SUN
 const HDRI = `${import.meta.env.BASE_URL}hdri/overcast_1k.hdr`
 const FOG = '#c5c9cd'
 
-function Lights() {
+function Lights({ lowPower }: { lowPower: boolean }) {
   const bim = useStore((s) => s.bim)
   return (
     <>
@@ -98,7 +97,7 @@ function Lights() {
         intensity={2.6}
         color="#f3f6fa"
         castShadow
-        shadow-mapSize={LOW_POWER ? [1024, 1024] : [2048, 2048]}
+        shadow-mapSize={lowPower ? [1024, 1024] : [2048, 2048]}
         shadow-camera-left={-26}
         shadow-camera-right={26}
         shadow-camera-top={26}
@@ -149,7 +148,7 @@ function CameraInit() {
   return null
 }
 
-export function Experience() {
+export function Experience({ lowPower }: { lowPower: boolean }) {
   const clay = useStore((s) => s.clay)
   return (
     <>
@@ -159,11 +158,11 @@ export function Experience() {
       <color attach="background" args={[FOG]} />
       <fog attach="fog" args={[FOG, 22, 80]} />
       <Environment files={HDRI} background backgroundIntensity={0.95} environmentIntensity={clay ? 0.45 : 0.7} />
-      <Lights />
+      <Lights lowPower={lowPower} />
       <Shell />
       <RealSite />
-      {!LOW_POWER && <ContactShadows position={[0, 0.012, 0]} scale={[2 * IN_X, 2 * IN_Z]} resolution={1024} far={1.6} blur={2.4} opacity={0.55} frames={2} color="#1b1814" />}
-      {!LOW_POWER && <ContactShadows position={[0, SIDEWALK.curb + 0.004, (SIDEWALK.z0 + SIDEWALK.z1) / 2]} scale={[16, 5]} resolution={512} far={1.6} blur={2} opacity={0.5} frames={2} color="#1b1814" />}
+      {!lowPower && <ContactShadows position={[0, 0.012, 0]} scale={[2 * IN_X, 2 * IN_Z]} resolution={1024} far={1.6} blur={2.4} opacity={0.55} frames={2} color="#1b1814" />}
+      {!lowPower && <ContactShadows position={[0, SIDEWALK.curb + 0.004, (SIDEWALK.z0 + SIDEWALK.z1) / 2]} scale={[16, 5]} resolution={512} far={1.6} blur={2} opacity={0.5} frames={2} color="#1b1814" />}
       <Hotspots />
       <Dimensions />
       <Navigation />

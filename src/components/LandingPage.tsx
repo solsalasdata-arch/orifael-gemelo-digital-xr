@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { BeforeAfterSlider } from './BeforeAfterSlider'
+import { PHOTO_KEYS } from '../data'
 
 const INK = '#090D16'
 const STONE = '#F4F4F2'
@@ -136,7 +137,7 @@ const KPIS: Kpi[] = [
     note: 'altura libre 4,60 m',
   },
   { value: <><CountUp to={28} /> pallets</>, label: 'Bebidas en doble estiba sobre el lateral derecho de la nave', note: 'Quilmes · Coca-Cola' },
-  { value: <><CountUp to={31} /> + <CountUp to={1} /></>, label: 'Registros fotográficos reales y video operativo integrados en el visor 1:1', note: 'rostros y patentes difuminados' },
+  { value: <><CountUp to={PHOTO_KEYS.length} /> + <CountUp to={1} /></>, label: 'Registros fotográficos reales y video operativo integrados en el visor 1:1', note: 'rostros y patentes difuminados' },
   { value: 'WebXR', label: 'Compatible con navegador de escritorio, móvil y visores Meta Quest', note: 'sin instalación' },
 ]
 
