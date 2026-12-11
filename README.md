@@ -11,7 +11,7 @@ Autora: **Lic. Sol Brenda Salas** — Especialista en IA, Visión por Computador
 - **Planta:**
   - Salón comercial con mostrador de madera, mamparas, balanza, heladeras, góndolas y cartelería real.
   - Box de oficina separado del acceso.
-  - Pasillo central con apilador WIEBEL, estanterías y racks a la izquierda, pallets Quilmes y Coca-Cola a la derecha.
+  - Pasillo central con apilador WIEBEL, estanterías y racks a la izquierda y 24 posiciones de pallets Quilmes y Coca-Cola en doble estiba a la derecha.
   - Módulos de cocina y baño.
   - Patio trasero no techado.
 - **Navegación:** primera persona (WASD + PointerLock o controles táctiles), vista orbital tipo maqueta, 4 waypoints y **Enter VR / WebXR** para Meta Quest.
@@ -52,7 +52,7 @@ Para VR, abrí la URL HTTPS en el navegador de Meta Quest y elegí **Enter VR / 
 
 El modo **Vista estructural / Rayos X** cambia la visualización del modelo 3D del relevamiento: resalta muros, columnas, vigas y losa y muestra cotas de referencia. No importa ni exporta IFC, no sustituye documentación de obra o un modelo BIM interoperable y no realiza cálculos estructurales ni simulaciones operativas.
 
-Los portones cerrados se representan como planos en Rayos X y conservan sus colisiones; abrirlos habilita el paso también en esa vista. Las superficies y el volumen del HUD son estimaciones del modelo, no mediciones certificadas. El dato publicado de 28 pallets no es un conteo de las instancias del modelo.
+Los portones cerrados se representan como planos en Rayos X y conservan sus colisiones; abrirlos habilita el paso también en esa vista. Las superficies y el volumen del HUD son estimaciones del modelo, no mediciones certificadas.
 
 ## Validación
 
