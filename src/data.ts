@@ -64,7 +64,7 @@ export const HOTSPOTS: Hotspot[] = [
     title: 'Capacidad volumétrica',
     body: 'Capacidad volumétrica: 420 m³ de almacenamiento optimizado',
     pos: [-5.6, 2.9, 1.5],
-    details: [['Estanterías', '18 m lineales · a pared izq.'], ['Pallets de bebidas', '28 · doble estiba'], ['Nave', 'Única · 13 × 30 m']],
+    details: [['Estanterías', '18 m lineales · a pared izq.'], ['Pallets de bebidas', `${BEV_PALLETS.length} posiciones · doble estiba`], ['Nave', 'Única · 13 × 30 m']],
     view: { pos: [0.9, 2.1, 6.8], look: [-5.6, 1.6, 0.0] },
   },
   {
@@ -155,7 +155,7 @@ export const METRICS = [
   { k: 'Altura libre bajo losa', v: `${metric(SITE_DIMENSIONS.clearHeight, 2)} m` },
   { k: 'Cocina + baño', v: '2 módulos cerrados' },
   { k: 'Volumen de stock', v: '420 m³' },
-  { k: 'Pallets de bebidas', v: '28 · doble estiba' },
+  { k: 'Pallets de bebidas', v: `${BEV_PALLETS.length} posiciones · doble estiba` },
   { k: 'Portones de frente', v: `${metric(FRONT.gate1.x1 - FRONT.gate1.x0, 2)} + ${metric(FRONT.gate2.x1 - FRONT.gate2.x0, 2)} m` },
   { k: 'Playón / vereda', v: `${metric(SIDEWALK.z1 - SIDEWALK.z0, 1)} m` },
 ]

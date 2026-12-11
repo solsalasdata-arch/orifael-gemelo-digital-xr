@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { BeforeAfterSlider } from './BeforeAfterSlider'
 import { MEDIA, PHOTO_KEYS } from '../media'
-import { D, SITE_DIMENSIONS, W } from '../siteModel'
+import { BEV_PALLETS, D, SITE_DIMENSIONS, W } from '../siteModel'
 import { useMediaQuery } from '../useMediaQuery'
 
 const INK = '#090D16'
@@ -42,8 +42,8 @@ const ZONES = [
   {
     n: '03',
     t: 'Simulación Logística & Stock',
-    d: 'Estanterías de mercadería, bloque de 28 pallets de bebidas en doble estiba y apilador eléctrico WIEBEL en pasillo central.',
-    tag: 'pasillo central · 28 pallets',
+    d: `Estanterías de mercadería, ${BEV_PALLETS.length} posiciones de pallets de bebidas en doble estiba y apilador eléctrico WIEBEL en pasillo central.`,
+    tag: `pasillo central · ${BEV_PALLETS.length} posiciones`,
     img: 'gal_13.jpg',
   },
   {
@@ -145,7 +145,7 @@ const KPIS: Kpi[] = [
     label: 'Nave cubierta en losa plana de H°A° + patio operativo descubierto',
     note: 'profundidades aproximadas según el modelo',
   },
-  { value: <><CountUp to={28} /> pallets</>, label: 'Bebidas en doble estiba sobre el lateral derecho de la nave', note: 'Quilmes · Coca-Cola' },
+  { value: <><CountUp to={BEV_PALLETS.length} /></>, label: 'Posiciones de pallets de bebidas en doble estiba sobre el lateral derecho de la nave', note: 'Quilmes · Coca-Cola' },
   { value: <><CountUp to={PHOTO_KEYS.length} /> + <CountUp to={MEDIA.length - PHOTO_KEYS.length} /></>, label: 'Registros fotográficos reales y video operativo integrados en el visor 1:1', note: 'catálogo del relevamiento' },
   { value: 'WebXR', label: 'Compatible con navegador de escritorio, móvil y visores Meta Quest', note: 'sin instalación' },
 ]

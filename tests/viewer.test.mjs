@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs'
 import { test } from 'node:test'
 import { Group, Vector3 } from 'three'
 import { MEDIA, PHOTOS, PHOTO_KEYS, VIDEO, mediaIndex, photoSrc, thumbSrc } from '../src/media.ts'
-import { D, EYE, SITE_DIMENSIONS, W, WAYPOINTS, XR_WAYPOINTS } from '../src/data.ts'
+import { BEV_PALLETS, D, EYE, HOTSPOTS, METRICS, SITE_DIMENSIONS, W, WAYPOINTS, XR_WAYPOINTS } from '../src/data.ts'
 import { isBlocked, moveXROrigin, resolveCollisions, teleportXROrigin } from '../src/scene/collisions.ts'
 import { watchKeys } from '../src/scene/keyboard.ts'
 import { nextWebGLAttempt } from '../src/webglRecovery.ts'
@@ -32,6 +32,14 @@ test('model depths account for the full footprint and waypoints land outside obs
   for (const { title, pos: [x, , z] } of WAYPOINTS) {
     assert.equal(isBlocked(x, z, true), false, title)
   }
+})
+
+test('the HUD and hotspot report the 24 modeled pallet positions, not individual bases', () => {
+  assert.equal(BEV_PALLETS.length, 24)
+  const label = 'Pallets de bebidas'
+  const expected = '24 posiciones · doble estiba'
+  assert.equal(METRICS.find(({ k }) => k === label)?.v, expected)
+  assert.equal(HOTSPOTS.flatMap(({ details }) => details).find(([key]) => key === label)?.[1], expected)
 })
 
 test('keyboard teardown forgets movement keys released while the scene is unmounted', () => {
