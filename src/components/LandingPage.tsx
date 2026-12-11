@@ -167,7 +167,7 @@ function SectionHead({ n, eyebrow, title, dark = true, className = '' }: { n: st
   )
 }
 
-export function LandingPage({ onEnter }: { onEnter: () => void }) {
+export function LandingPage({ onEnter, onTour }: { onEnter: () => void; onTour: () => void }) {
   const scroller = useRef<HTMLDivElement>(null)
   const reduce = useMediaQuery(REDUCED_MOTION)
   const behavior = reduce ? 'instant' : 'smooth'
@@ -231,6 +231,9 @@ export function LandingPage({ onEnter }: { onEnter: () => void }) {
             <div className="mt-11 flex flex-wrap gap-3" style={heroStep(3)}>
               <button onClick={onEnter} className="rounded-full px-6 py-3.5 text-[15px] font-semibold transition hover:brightness-110" style={{ background: MINT, color: INK }}>
                 Iniciar Recorrido Virtual 3D
+              </button>
+              <button onClick={onTour} className="rounded-full border border-mint/60 px-6 py-3.5 text-[15px] font-semibold text-mint transition hover:border-mint">
+                Hacer visita guiada
               </button>
               <button onClick={() => goTo('proyecto')} className="rounded-full border border-white/25 px-6 py-3.5 text-[15px] font-semibold text-white transition hover:border-white/60">
                 Ver Ficha Técnica ↓

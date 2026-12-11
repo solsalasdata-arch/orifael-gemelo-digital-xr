@@ -5,7 +5,9 @@ import {
 import { MEDIA, PHOTOS, PHOTO_KEYS, VIDEO, ZONES, ZONE_HOTSPOT, mediaIndex, thumbSrc, type Zone } from '../media'
 import { isBlocked } from '../scene/collisions'
 import { useStore } from '../store'
+import type { TourStop } from '../tour'
 import { xrStore } from '../xr'
+import { GuidedTour } from './GuidedTour'
 import { Viewer } from './Viewer'
 
 function Section({ title, children, right }: { title: string; children: ReactNode; right?: ReactNode }) {
@@ -288,7 +290,7 @@ function MiniMap() {
         <span className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-mint/80">Planta · Navegación</span>
         <span className="text-[10px] text-slate-400">clic = ir</span>
       </div>
-      <svg viewBox="-16.5 -8.2 47 16.4" className="w-full cursor-crosshair rounded-[3px] bg-black/35" onClick={onClick}>
+      <svg aria-label="Planta interactiva de la nave" viewBox="-16.5 -8.2 47 16.4" className="w-full cursor-crosshair rounded-[3px] bg-black/35" onClick={onClick}>
         <g data-plan transform="rotate(-90)">
           {r(-9, 9, STREET.z0, STREET.z1, '#3d4044', 0.8)}
           {r(-7.3, 7.3, SIDEWALK.z0, SIDEWALK.z1, '#9a9792', 0.55)}
@@ -487,7 +489,32 @@ function Welcome() {
   )
 }
 
-export function HUD({ onBack, firstFrameMs }: { onBack?: () => void; firstFrameMs?: number }) {
+function QuickViews() {
+  return (
+    <label className="glass pointer-events-auto mt-1 flex items-center gap-2 rounded px-2 text-[12px] text-mint md:hidden">
+      Ir a
+      <select
+        aria-label="Cambiar vista 3D"
+        className="min-h-9 max-w-48 bg-[#090D16] text-slate-100"
+        value=""
+        onChange={(e) => {
+          const view = e.currentTarget.value
+          const scene = useStore.getState()
+          scene.set({ hotspot: null })
+          if (view === 'orbit') scene.goMode('orbit')
+          else scene.goWaypoint(Number(view))
+        }}
+      >
+        <option value="" disabled>Elegí un destino</option>
+        {WAYPOINTS.map(({ id, title }) => <option key={id} value={id}>{title}</option>)}
+        <option value="orbit">Vista orbital</option>
+      </select>
+    </label>
+  )
+}
+
+export function HUD({ onBack, firstFrameMs, tourStop }: { onBack?: () => void; firstFrameMs?: number; tourStop?: TourStop }) {
+  const started = useStore((s) => s.started)
   const hudOpen = useStore((s) => s.hudOpen)
   const mode = useStore((s) => s.mode)
   const flight = useStore((s) => s.flight)
@@ -524,11 +551,10 @@ export function HUD({ onBack, firstFrameMs }: { onBack?: () => void; firstFrameM
                 </button>
               )}
             </div>
+            {started && !hudOpen && !tourStop && <QuickViews />}
             {hudOpen && <Panel firstFrameMs={firstFrameMs} />}
           </div>
-          <div className="absolute top-3 right-3 hidden sm:block">
-            <MiniMap />
-          </div>
+          {!tourStop && <div className="absolute top-3 right-3 hidden sm:block"><MiniMap /></div>}
         </>
       )}
 
@@ -567,7 +593,12 @@ export function HUD({ onBack, firstFrameMs }: { onBack?: () => void; firstFrameM
         <VRButton />
       </div>
 
-      <Welcome />
+      {tourStop ? (
+        <div className="absolute top-12 right-3 bottom-32 z-20 flex w-80 max-w-[calc(100%-1.5rem)] flex-col gap-2 sm:top-3 sm:[@media(min-height:28rem)]:bottom-16 pointer-coarse:bottom-32 sm:[@media(max-height:28rem)]:w-auto sm:[@media(max-height:28rem)]:flex-row-reverse">
+          {!inXR && <div className="ml-auto shrink-0 self-start max-sm:[@media(max-height:25rem)]:hidden"><MiniMap /></div>}
+          <GuidedTour initialStop={tourStop} />
+        </div>
+      ) : <Welcome />}
       <Viewer />
     </div>
   )

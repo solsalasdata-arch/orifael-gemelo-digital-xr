@@ -66,3 +66,86 @@ test('keeps both depth measurements inside their KPI at 1280 px', async ({ page 
   await page.evaluate(() => document.fonts.ready)
   expect(await value.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
 })
+
+test('walks with the keyboard after capturing the mouse', async ({ page }) => {
+  test.setTimeout(150_000)
+  await page.setViewportSize({ width: 640, height: 400 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/?view=3d&lite&tour=acceso')
+  const look = page.getByRole('button', { name: /Mirar con mouse/ })
+  await expect(look).toBeVisible({ timeout: 100_000 })
+  await look.press('Enter')
+  await expect(page.getByText('ESC para liberar el mouse')).toBeVisible()
+  const forward = () => page.evaluate(() => {
+    const { orifaelStore } = window as unknown as { orifaelStore: typeof import('../src/store').useStore }
+    return orifaelStore.getState().player.z
+  })
+  await expect.poll(forward, { timeout: 15_000 }).toBeCloseTo(23.2, 1)
+  await page.keyboard.down('w')
+  try {
+    await expect.poll(forward, { timeout: 15_000 }).toBeLessThan(23.1)
+  } finally {
+    await page.keyboard.up('w')
+  }
+  const start = await forward()
+  await page.keyboard.down('ArrowDown')
+  try {
+    await expect.poll(forward, { timeout: 15_000 }).toBeGreaterThan(start + 0.1)
+  } finally {
+    await page.keyboard.up('ArrowDown')
+  }
+  const photo = page.getByRole('button', { name: 'Foto del lugar' })
+  await photo.focus()
+  await expect(page.getByText('ESC para liberar el mouse')).toBeVisible()
+  await page.keyboard.press('Space')
+  await expect(page.getByRole('dialog')).toBeVisible()
+})
+
+test('opens a shared tour stop and provides quick navigation on narrow screens', async ({ page }) => {
+  test.setTimeout(240_000)
+  await page.setViewportSize({ width: 390, height: 700 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/?view=3d&lite&tour=stock')
+  const tour = page.getByRole('complementary', { name: 'Visita guiada' })
+  await expect(tour.getByRole('heading', { name: 'Pasillo de stock' })).toBeVisible({ timeout: 75_000 })
+  await tour.getByRole('button', { name: 'Siguiente' }).press('Enter')
+  await expect(tour.getByRole('heading', { name: 'Estructura de cubierta' })).toBeVisible()
+  await tour.getByRole('button', { name: 'Compartir parada' }).press('Enter')
+  await expect(tour.getByRole('textbox', { name: 'Enlace a esta parada' })).toHaveValue(/view=3d.*tour=cubierta/)
+  for (const [width, height] of [[390, 844], [844, 390], [667, 375], [568, 320]]) {
+    await page.setViewportSize({ width, height })
+    const blocked = await page.evaluate((showMap) => {
+      const buttons = [...document.querySelectorAll('button')]
+      const hits = (element: Element | null | undefined, x: number, y: number) => {
+        if (!element) return false
+        const rect = element.getBoundingClientRect()
+        return element.contains(document.elementFromPoint(rect.x + rect.width * x, rect.y + rect.height * y))
+      }
+      const map = document.querySelector('svg[aria-label="Planta interactiva de la nave"]')
+      const card = document.querySelector('aside[aria-label="Visita guiada"]')
+      return [
+        ...['▲', 'SUBIR'].filter((name) => !hits(buttons.find((button) => button.textContent === name), 0.5, 0.5)),
+        ...(showMap ? (!hits(map, 0.25, 0.75) ? ['Planta interactiva de la nave'] : []) : (map?.getClientRects().length ? ['unexpected visible floor plan'] : [])),
+        ...((card?.clientHeight ?? 0) < 100 ? ['tour card clipped'] : []),
+      ]
+    }, width !== 568)
+    expect(blocked, `controls blocked at ${width}×${height}`).toEqual([])
+  }
+  await page.setViewportSize({ width: 844, height: 200 })
+  expect(await tour.evaluate((card) => card.getBoundingClientRect().top)).toBeGreaterThanOrEqual(0)
+  expect(await tour.evaluate((card) => card.scrollHeight)).toBeGreaterThan(await tour.evaluate((card) => card.clientHeight))
+  await tour.evaluate((card) => { card.scrollTop = card.scrollHeight })
+  expect(await tour.evaluate((card) => card.scrollTop)).toBeGreaterThan(0)
+  await tour.evaluate((card) => { card.scrollTop = 0 })
+  await page.setViewportSize({ width: 390, height: 700 })
+  await tour.getByRole('button', { name: 'Foto del lugar' }).press('Enter')
+  const gallery = page.getByRole('dialog')
+  await expect(gallery.getByRole('button', { name: 'Losa y columnas', exact: true })).toHaveAttribute('aria-current', 'true')
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: /Volver/i }).press('Enter')
+  await expect(page).not.toHaveURL(/tour=/)
+  await page.getByRole('button', { name: 'Iniciar Recorrido Virtual 3D' }).press('Enter')
+  const views = page.getByRole('combobox', { name: 'Cambiar vista 3D' })
+  await expect(views).toBeVisible({ timeout: 30_000 })
+  await expect(views.getByRole('option', { name: 'Vista orbital' })).toBeAttached()
+})

@@ -7,6 +7,7 @@ import { HUD } from './ui/HUD'
 import { Viewer } from './ui/Viewer'
 import { LOW_POWER } from './device'
 import { useStore } from './store'
+import type { TourStop } from './tour'
 import { nextWebGLAttempt, type WebGLAttempt } from './webglRecovery'
 import { xrStore } from './xr'
 
@@ -42,7 +43,7 @@ function markSceneReady() {
   }
 }
 
-export default function Viewer3D({ onBack }: { onBack: () => void }) {
+export default function Viewer3D({ onBack, tourStop }: { onBack: () => void; tourStop?: TourStop }) {
   const [attempt, setAttempt] = useState<WebGLAttempt>('initial')
   const [ready, setReady] = useState<{ firstFrameMs?: number } | null>(null)
   const lowPower = LOW_POWER || attempt === 'lite'
@@ -100,7 +101,7 @@ export default function Viewer3D({ onBack }: { onBack: () => void }) {
           <button onClick={onBack} className="rounded border border-mint px-4 py-2">Volver a presentación</button>
         </div>
       )}
-      {ready && <HUD onBack={onBack} firstFrameMs={ready.firstFrameMs} />}
+      {ready && <HUD onBack={onBack} firstFrameMs={ready.firstFrameMs} tourStop={tourStop} />}
     </div>
   )
 }
