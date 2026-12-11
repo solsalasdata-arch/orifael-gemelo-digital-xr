@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { BeforeAfterSlider } from './BeforeAfterSlider'
 import { MEDIA, PHOTO_KEYS } from '../media'
 import { D, SITE_DIMENSIONS, W } from '../siteModel'
+import { useMediaQuery } from '../useMediaQuery'
 
 const INK = '#090D16'
 const STONE = '#F4F4F2'
@@ -61,14 +62,14 @@ const CAPS = [
   ['Meta Quest', 'Enter VR con locomoción por joystick y giro por pasos.'],
 ]
 
-const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+const REDUCED_MOTION = '(prefers-reduced-motion: reduce)'
 
-function useInView<T extends HTMLElement>(threshold = 0.15) {
+function useInView<T extends HTMLElement>(reduce: boolean, threshold = 0.15) {
   const ref = useRef<T>(null)
-  const [seen, setSeen] = useState(reducedMotion)
+  const [seen, setSeen] = useState(false)
   useEffect(() => {
     const el = ref.current
-    if (!el || seen) return
+    if (!el || seen || reduce) return
     const io = new IntersectionObserver(
       ([e]) => {
         if (e.isIntersecting) {
@@ -80,14 +81,15 @@ function useInView<T extends HTMLElement>(threshold = 0.15) {
     )
     io.observe(el)
     return () => io.disconnect()
-  }, [threshold, seen])
-  return [ref, seen] as const
+  }, [threshold, seen, reduce])
+  return [ref, seen || reduce] as const
 }
 
 type RevealKind = 'up' | 'fade' | 'image'
 
 function Reveal({ children, delay = 0, kind = 'up', className = '' }: { children: ReactNode; delay?: number; kind?: RevealKind; className?: string }) {
-  const [ref, seen] = useInView<HTMLDivElement>()
+  const reduce = useMediaQuery(REDUCED_MOTION)
+  const [ref, seen] = useInView<HTMLDivElement>(reduce)
   const hidden: Record<RevealKind, CSSProperties> = {
     up: { opacity: 0, transform: 'translateY(40px)' },
     fade: { opacity: 0 },
@@ -99,7 +101,7 @@ function Reveal({ children, delay = 0, kind = 'up', className = '' }: { children
       className={className}
       style={{
         ...(seen ? { opacity: 1, transform: 'none', clipPath: 'inset(0 0 0 0)' } : hidden[kind]),
-        transition: `opacity 1s ${EASE} ${delay}ms, transform 1.2s ${EASE} ${delay}ms, clip-path 1.3s ${EASE} ${delay}ms`,
+        transition: reduce ? 'none' : `opacity 1s ${EASE} ${delay}ms, transform 1.2s ${EASE} ${delay}ms, clip-path 1.3s ${EASE} ${delay}ms`,
         willChange: 'opacity, transform',
       }}
     >
@@ -109,10 +111,11 @@ function Reveal({ children, delay = 0, kind = 'up', className = '' }: { children
 }
 
 function CountUp({ to, decimals = 0, duration = 1600 }: { to: number; decimals?: number; duration?: number }) {
-  const [ref, seen] = useInView<HTMLSpanElement>(0.4)
+  const reduce = useMediaQuery(REDUCED_MOTION)
+  const [ref, seen] = useInView<HTMLSpanElement>(reduce, 0.4)
   const [v, setV] = useState(0)
   useEffect(() => {
-    if (!seen) return
+    if (!seen || reduce) return
     let raf = 0
     const t0 = performance.now()
     const tick = (t: number) => {
@@ -122,10 +125,10 @@ function CountUp({ to, decimals = 0, duration = 1600 }: { to: number; decimals?:
     }
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
-  }, [seen, to, duration])
+  }, [seen, to, duration, reduce])
   return (
     <span ref={ref} className="tabular-nums">
-      {v.toLocaleString('es-AR', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}
+      {(reduce ? to : v).toLocaleString('es-AR', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}
     </span>
   )
 }
@@ -161,24 +164,26 @@ function SectionHead({ n, eyebrow, title, dark = true, className = '' }: { n: st
 
 export function LandingPage({ onEnter }: { onEnter: () => void }) {
   const scroller = useRef<HTMLDivElement>(null)
-  const goTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  const reduce = useMediaQuery(REDUCED_MOTION)
+  const behavior = reduce ? 'instant' : 'smooth'
+  const goTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior, block: 'start' })
   const [heroIn, setHeroIn] = useState(false)
   useEffect(() => {
     const id = requestAnimationFrame(() => setHeroIn(true))
     return () => cancelAnimationFrame(id)
   }, [])
-  const heroStep = (i: number): CSSProperties => ({
+  const heroStep = (i: number): CSSProperties => reduce ? {} : ({
     opacity: heroIn ? 1 : 0,
     transform: heroIn ? 'none' : 'translateY(28px)',
     transition: `opacity 1.1s ${EASE} ${120 + i * 120}ms, transform 1.3s ${EASE} ${120 + i * 120}ms`,
   })
 
   return (
-    <div ref={scroller} className="h-full w-full overflow-x-hidden overflow-y-auto scroll-smooth" style={{ background: INK, color: STONE }}>
+    <div ref={scroller} className="landing h-full w-full overflow-x-hidden overflow-y-auto" style={{ background: INK, color: STONE }}>
       <nav className="sticky top-0 z-50 border-b border-white/10 backdrop-blur-md" style={{ background: 'rgba(9,13,22,0.82)' }}>
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3.5 md:px-8">
           <button
-            onClick={() => scroller.current?.scrollTo({ top: 0, behavior: 'smooth' })}
+            onClick={() => scroller.current?.scrollTo({ top: 0, behavior })}
             className="font-mono text-[10px] font-medium tracking-[0.14em] whitespace-nowrap text-white sm:text-[12px] sm:tracking-[0.18em]"
           >
             ORIFAEL <span style={{ color: MINT }}>·</span> DIGITAL TWIN XR
@@ -234,7 +239,7 @@ export function LandingPage({ onEnter }: { onEnter: () => void }) {
                 src={img('gal_10.jpg')}
                 alt="Nave del depósito de Distribuidora Orifael"
                 className="h-full w-full object-cover"
-                style={{ transform: heroIn ? 'scale(1)' : 'scale(1.08)', transition: `transform 2.4s ${EASE}` }}
+                style={reduce ? undefined : { transform: heroIn ? 'scale(1)' : 'scale(1.08)', transition: `transform 2.4s ${EASE}` }}
               />
               <span className="absolute top-3 left-3 rounded px-2 py-1 font-mono text-[10px] tracking-widest text-white" style={{ background: BORDO }}>
                 RELEVAMIENTO REAL
@@ -316,7 +321,7 @@ export function LandingPage({ onEnter }: { onEnter: () => void }) {
               <Reveal key={z.n} delay={(i % 2) * 140}>
                 <article className="group h-full overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] transition duration-500 hover:border-white/25">
                   <Reveal kind="image" delay={(i % 2) * 140 + 100} className="aspect-[16/9] overflow-hidden">
-                    <img src={img(z.img)} alt={z.t} loading="lazy" className="h-full w-full object-cover opacity-85 transition duration-700 group-hover:scale-[1.03] group-hover:opacity-100" />
+                    <img src={img(z.img)} alt={z.t} loading="lazy" className="h-full w-full object-cover opacity-85 transition duration-700 motion-safe:group-hover:scale-[1.03] group-hover:opacity-100" />
                   </Reveal>
                   <div className="p-7 lg:p-9">
                     <div className="flex items-baseline justify-between gap-4">

@@ -28,8 +28,10 @@ export function BeforeAfterSlider({ before, after, beforeLabel, afterLabel, alt 
   const up = () => setDrag(false)
   const key = (e: KeyboardEvent<HTMLDivElement>) => {
     const step = e.shiftKey ? 10 : 2
-    if (e.key === 'ArrowLeft') setPos((p) => Math.max(0, p - step))
-    else if (e.key === 'ArrowRight') setPos((p) => Math.min(100, p + step))
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') setPos((p) => Math.max(0, p - step))
+    else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') setPos((p) => Math.min(100, p + step))
+    else if (e.key === 'Home') setPos(0)
+    else if (e.key === 'End') setPos(100)
     else return
     e.preventDefault()
   }
@@ -48,6 +50,7 @@ export function BeforeAfterSlider({ before, after, beforeLabel, afterLabel, alt 
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={Math.round(pos)}
+      aria-valuetext={`${Math.round(pos)} % de la foto real visible`}
       className="relative aspect-[4/3] w-full cursor-ew-resize overflow-hidden rounded-2xl border border-white/10 select-none focus-visible:ring-2 focus-visible:ring-[#6EE7B7] focus-visible:outline-none"
       style={{ touchAction: 'pan-y' }}
     >
