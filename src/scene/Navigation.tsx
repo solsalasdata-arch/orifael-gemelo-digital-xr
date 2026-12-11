@@ -7,8 +7,7 @@ import { PointerLockControls } from 'three/examples/jsm/controls/PointerLockCont
 import { EYE, EYE_MAX, EYE_MIN, HALF_D, HALF_W, ORBIT_VIEW, WAYPOINTS } from '../data'
 import { useStore } from '../store'
 import { moveXROrigin, resolveCollisions } from './collisions'
-
-const keys = new Set<string>()
+import { watchKeys } from './keyboard'
 
 function isTyping(e: KeyboardEvent) {
   const t = e.target as HTMLElement | null
@@ -16,10 +15,9 @@ function isTyping(e: KeyboardEvent) {
 }
 
 function useKeyboard() {
+  const keys = useMemo(() => new Set<string>(), [])
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
-      if (isTyping(e)) return
-      keys.add(e.code)
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault()
       const s = useStore.getState()
       if (e.repeat) return
@@ -32,20 +30,12 @@ function useKeyboard() {
       if (e.code === 'KeyG') s.set({ gatesClosed: !s.gatesClosed })
       if (e.code === 'Escape' && s.viewer) s.set({ viewer: null })
     }
-    const up = (e: KeyboardEvent) => keys.delete(e.code)
-    const blur = () => keys.clear()
-    window.addEventListener('keydown', down)
-    window.addEventListener('keyup', up)
-    window.addEventListener('blur', blur)
-    return () => {
-      window.removeEventListener('keydown', down)
-      window.removeEventListener('keyup', up)
-      window.removeEventListener('blur', blur)
-    }
-  }, [])
+    return watchKeys(window, keys, isTyping, down)
+  }, [keys])
+  return keys
 }
 
-function WalkControls() {
+function WalkControls({ keys }: { keys: ReadonlySet<string> }) {
   const { camera, gl, scene, raycaster } = useThree()
   const setEvents = useThree((s) => s.setEvents)
   const active = useStore((s) => s.mode === 'walk' && !s.flight && !s.inXR)
@@ -307,10 +297,10 @@ function PerfTracker() {
 }
 
 export function Navigation() {
-  useKeyboard()
+  const keys = useKeyboard()
   return (
     <>
-      <WalkControls />
+      <WalkControls keys={keys} />
       <CameraRig />
       <Orbit />
       <XRStateSync />

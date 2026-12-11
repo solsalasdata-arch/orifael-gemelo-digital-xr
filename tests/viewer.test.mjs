@@ -4,6 +4,7 @@ import { test } from 'node:test'
 import { Group, Vector3 } from 'three'
 import { MEDIA, PHOTOS, PHOTO_KEYS, VIDEO, mediaIndex, photoSrc, thumbSrc } from '../src/data.ts'
 import { moveXROrigin, resolveCollisions } from '../src/scene/collisions.ts'
+import { watchKeys } from '../src/scene/keyboard.ts'
 import { nextWebGLAttempt } from '../src/webglRecovery.ts'
 
 test('the photo catalog feeds the gallery and points to existing files', () => {
@@ -22,6 +23,20 @@ test('WebGL failures allow one retry in lightweight mode', () => {
   assert.equal(nextWebGLAttempt('initial'), 'lite')
   assert.equal(nextWebGLAttempt('lite'), 'failed')
   assert.equal(nextWebGLAttempt('failed'), 'failed')
+})
+
+test('keyboard teardown forgets movement keys released while the scene is unmounted', () => {
+  const target = new EventTarget()
+  const keys = new Set()
+  const key = (type) => Object.assign(new Event(type), { code: 'KeyW' })
+  const stop = watchKeys(target, keys, () => false, () => {})
+  target.dispatchEvent(key('keydown'))
+  assert.ok(keys.has('KeyW'))
+  stop()
+  target.dispatchEvent(key('keyup'))
+  const stopAfterRestart = watchKeys(target, keys, () => false, () => {})
+  assert.equal(keys.size, 0)
+  stopAfterRestart()
 })
 
 test('XR locomotion shares the pedestrian gate collision and accounts for head offset', () => {
