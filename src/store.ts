@@ -13,7 +13,7 @@ export type Flight = {
   eye: number
 }
 
-type Stats = { fps: number; tris: number; calls: number; geometries: number; textures: number }
+type Stats = { fps: number; p50: number; p95: number; tris: number; calls: number; geometries: number; textures: number }
 type Player = { x: number; y: number; z: number; dx: number; dz: number }
 
 type State = {
@@ -71,7 +71,7 @@ export const useStore = create<State>((set, get) => ({
   eye: EYE,
   locked: false,
   inXR: false,
-  stats: { fps: 0, tris: 0, calls: 0, geometries: 0, textures: 0 },
+  stats: { fps: 0, p50: 0, p95: 0, tris: 0, calls: 0, geometries: 0, textures: 0 },
   player: { x: 0, y: EYE, z: 17, dx: 0, dz: -1 },
   touch: { x: 0, z: 0, y: 0 },
   start: () => set({ started: true }),

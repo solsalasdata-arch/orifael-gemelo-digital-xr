@@ -1,22 +1,25 @@
-import { OrbitControls } from '@react-three/drei'
+import { Billboard, OrbitControls } from '@react-three/drei'
 import { useFrame, useThree } from '@react-three/fiber'
 import { XROrigin, useXR, useXRControllerLocomotion, useXRStore } from '@react-three/xr'
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { PointerLockControls } from 'three/examples/jsm/controls/PointerLockControls.js'
-import { EYE, EYE_MAX, EYE_MIN, HALF_D, HALF_W, ORBIT_VIEW, WAYPOINTS } from '../data'
+import { EYE, EYE_MAX, EYE_MIN, HALF_D, HALF_W, ORBIT_VIEW, WAYPOINTS, XR_WAYPOINTS } from '../data'
 import { useStore } from '../store'
-import { moveXROrigin, resolveCollisions } from './collisions'
+import { MEDIA_SPLIT_QUERY, useMediaQuery } from '../useMediaQuery'
+import { isBlocked, moveXROrigin, resolveCollisions, teleportXROrigin } from './collisions'
 import { watchKeys } from './keyboard'
+import { LightPanel } from './Panel'
 
 function isTyping(e: KeyboardEvent) {
   const t = e.target as HTMLElement | null
   return !!t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')
 }
 
-function useKeyboard() {
+function useKeyboard(modal: boolean) {
   const keys = useMemo(() => new Set<string>(), [])
   useEffect(() => {
+    if (modal) return
     const down = (e: KeyboardEvent) => {
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault()
       const s = useStore.getState()
@@ -31,14 +34,14 @@ function useKeyboard() {
       if (e.code === 'Escape' && s.viewer) s.set({ viewer: null })
     }
     return watchKeys(window, keys, isTyping, down)
-  }, [keys])
+  }, [keys, modal])
   return keys
 }
 
-function WalkControls({ keys }: { keys: ReadonlySet<string> }) {
+function WalkControls({ keys, modal }: { keys: ReadonlySet<string>; modal: boolean }) {
   const { camera, gl, scene, raycaster } = useThree()
   const setEvents = useThree((s) => s.setEvents)
-  const active = useStore((s) => s.mode === 'walk' && !s.flight && !s.inXR)
+  const active = useStore((s) => s.mode === 'walk' && !s.flight && !s.inXR) && !modal
   const vel = useRef(new THREE.Vector3())
   const euler = useMemo(() => new THREE.Euler(0, 0, 0, 'YXZ'), [])
   const bob = useRef(0)
@@ -65,8 +68,9 @@ function WalkControls({ keys }: { keys: ReadonlySet<string> }) {
 
   useEffect(() => {
     plc.enabled = active
+    if (modal) vel.current.set(0, 0, 0)
     if (!active && plc.isLocked) plc.unlock()
-  }, [active, plc])
+  }, [active, modal, plc])
 
   useEffect(() => {
     setEvents({
@@ -233,12 +237,24 @@ function XRRig() {
   const xr = useXRStore()
   const head = useMemo(() => new THREE.Vector3(), [])
   const target = useMemo(() => new THREE.Vector3(), [])
+  const destination = useRef<[number, number] | null>(null)
   const start = useMemo(() => {
     const p = useStore.getState().player
     const yaw = Math.atan2(-p.dx, -p.dz)
-    const inside = Math.abs(p.x) < 20 && Math.abs(p.z) < 30
-    return { pos: (inside ? [p.x, 0, p.z] : [0, 0, WAYPOINTS[1].pos[2]]) as [number, number, number], yaw: inside ? yaw : 0 }
+    const inside = Math.abs(p.x) < 20 && Math.abs(p.z) < 30 && !isBlocked(p.x, p.z, useStore.getState().gatesClosed)
+    const [x, , z] = XR_WAYPOINTS[0].pos
+    return { pos: (inside ? [p.x, 0, p.z] : [x, 0, z]) as [number, number, number], yaw: inside ? yaw : 0 }
   }, [])
+  useFrame(({ gl }, _, frame) => {
+    const pending = destination.current
+    const rig = origin.current
+    const space = gl.xr.getReferenceSpace()
+    const pose = pending && space && frame?.getViewerPose(space)
+    if (!pending || !rig || !pose) return
+    destination.current = null
+    const { x, y, z } = pose.transform.position
+    teleportXROrigin(rig, head.set(x, y, z), pending[0], pending[1], useStore.getState().gatesClosed)
+  })
   useXRControllerLocomotion((velocity, turn, delta, { gl }, frame) => {
     const rig = origin.current
     const referenceSpace = gl.xr.getReferenceSpace()
@@ -254,7 +270,21 @@ function XRRig() {
   useEffect(() => {
     camera.near = 0.05
   }, [camera])
-  return <XROrigin ref={origin} position={start.pos} rotation-y={start.yaw} />
+  return (
+    <>
+      <XROrigin ref={origin} position={start.pos} rotation-y={start.yaw} />
+      {XR_WAYPOINTS.map(({ id, pos: [x, , z], title }) => (
+        <Billboard key={id} position={[x, 1.3, z]}>
+          <group onClick={(event) => {
+            event.stopPropagation()
+            destination.current = [x, z]
+          }}>
+            <LightPanel id={`xr-waypoint-${id}`} lines={[title, 'Gatillo · teletransporte']} style="zone" position={[0, 0, 0]} size={[1.25, 0.33]} frame={false} res={[768, 200]} />
+          </group>
+        </Billboard>
+      ))}
+    </>
+  )
 }
 
 function XRStateSync() {
@@ -268,12 +298,14 @@ function XRStateSync() {
 function PerfTracker() {
   const { gl, camera } = useThree()
   const acc = useRef({ frames: 0, t: 0, pt: 0, tris: 0, calls: 0 })
+  const samples = useRef<number[]>([])
   useEffect(() => {
     gl.info.autoReset = false
   }, [gl])
   useFrame((_, dt) => {
     const a = acc.current
     a.frames++
+    samples.current.push(dt * 1000)
     a.t += dt
     a.pt += dt
     a.tris = gl.info.render.triangles
@@ -286,9 +318,12 @@ function PerfTracker() {
       useStore.setState({ player: { x: camera.position.x, y: camera.position.y, z: camera.position.z, dx: d.x, dz: d.z } })
     }
     if (a.t > 0.5) {
+      const sorted = samples.current.sort((a, b) => a - b)
+      const percentile = (p: number) => sorted[Math.ceil(p * sorted.length) - 1]
       useStore.setState({
-        stats: { fps: Math.round(a.frames / a.t), tris: a.tris, calls: a.calls, geometries: gl.info.memory.geometries, textures: gl.info.memory.textures },
+        stats: { fps: Math.round(a.frames / a.t), p50: percentile(0.5), p95: percentile(0.95), tris: a.tris, calls: a.calls, geometries: gl.info.memory.geometries, textures: gl.info.memory.textures },
       })
+      samples.current.length = 0
       a.frames = 0
       a.t = 0
     }
@@ -297,10 +332,12 @@ function PerfTracker() {
 }
 
 export function Navigation() {
-  const keys = useKeyboard()
+  const wide = useMediaQuery(MEDIA_SPLIT_QUERY)
+  const modal = useStore((s) => s.viewer !== null && (!s.viewer.split || !wide))
+  const keys = useKeyboard(modal)
   return (
     <>
-      <WalkControls keys={keys} />
+      <WalkControls keys={keys} modal={modal} />
       <CameraRig />
       <Orbit />
       <XRStateSync />

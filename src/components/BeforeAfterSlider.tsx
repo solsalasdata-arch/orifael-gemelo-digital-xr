@@ -28,8 +28,10 @@ export function BeforeAfterSlider({ before, after, beforeLabel, afterLabel, alt 
   const up = () => setDrag(false)
   const key = (e: KeyboardEvent<HTMLDivElement>) => {
     const step = e.shiftKey ? 10 : 2
-    if (e.key === 'ArrowLeft') setPos((p) => Math.max(0, p - step))
-    else if (e.key === 'ArrowRight') setPos((p) => Math.min(100, p + step))
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') setPos((p) => Math.max(0, p - step))
+    else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') setPos((p) => Math.min(100, p + step))
+    else if (e.key === 'Home') setPos(0)
+    else if (e.key === 'End') setPos(100)
     else return
     e.preventDefault()
   }
@@ -48,6 +50,7 @@ export function BeforeAfterSlider({ before, after, beforeLabel, afterLabel, alt 
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={Math.round(pos)}
+      aria-valuetext={`${Math.round(pos)} % de la foto real visible`}
       className="relative aspect-[4/3] w-full cursor-ew-resize overflow-hidden rounded-2xl border border-white/10 select-none focus-visible:ring-2 focus-visible:ring-[#6EE7B7] focus-visible:outline-none"
       style={{ touchAction: 'pan-y' }}
     >
@@ -64,6 +67,9 @@ export function BeforeAfterSlider({ before, after, beforeLabel, afterLabel, alt 
       </span>
       <span className="pointer-events-none absolute top-2.5 right-2.5 rounded bg-[#6EE7B7] px-1.5 py-0.5 font-mono text-[8px] tracking-[0.12em] sm:top-4 sm:right-4 sm:px-2.5 sm:py-1 sm:text-[10px] sm:tracking-[0.2em] text-[#090D16]">
         {afterLabel}
+      </span>
+      <span aria-hidden="true" className="pointer-events-none absolute bottom-2.5 left-2.5 z-10 rounded bg-[#090D16]/80 px-2 py-1 font-mono text-[10px] text-white">
+        Foto real: {Math.round(pos)} %
       </span>
       <div className="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-white/90 shadow-[0_0_12px_rgba(0,0,0,0.5)]" style={{ left: `${pos}%` }}>
         <div className="absolute top-1/2 left-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/80 bg-[#090D16]/80 font-mono text-[13px] text-white backdrop-blur">

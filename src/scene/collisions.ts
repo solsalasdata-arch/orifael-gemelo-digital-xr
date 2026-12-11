@@ -1,4 +1,4 @@
-import type { Group, Vector3 } from 'three'
+import { Vector3, type Group } from 'three'
 import { COLLIDERS, GATE_BLOCKS } from '../data.ts'
 
 const RADIUS = 0.32
@@ -37,6 +37,16 @@ export function resolveCollisions(p: Vector3, feetY: number, gatesClosed: boolea
 
 export function isBlocked(x: number, z: number, gatesClosed: boolean) {
   return colliders(gatesClosed).some((b) => b.h > 1 && x > b.x0 - RADIUS && x < b.x1 + RADIUS && z > b.z0 - RADIUS && z < b.z1 + RADIUS)
+}
+
+export function teleportXROrigin(origin: Group, head: Vector3, x: number, z: number, gatesClosed: boolean) {
+  const target = new Vector3(x, 0, z)
+  resolveCollisions(target, origin.position.y + 0.05, gatesClosed)
+  if (Math.abs(target.x - x) > 1e-8 || Math.abs(target.z - z) > 1e-8) return false
+  const offset = head.clone().applyQuaternion(origin.quaternion)
+  origin.position.x = x - offset.x
+  origin.position.z = z - offset.z
+  return true
 }
 
 export function moveXROrigin(origin: Group, head: Vector3, dx: number, dz: number, turn: number, gatesClosed: boolean, target: Vector3) {

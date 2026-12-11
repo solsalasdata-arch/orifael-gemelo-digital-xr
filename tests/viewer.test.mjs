@@ -2,8 +2,9 @@ import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { test } from 'node:test'
 import { Group, Vector3 } from 'three'
-import { MEDIA, PHOTOS, PHOTO_KEYS, VIDEO, mediaIndex, photoSrc, thumbSrc } from '../src/data.ts'
-import { moveXROrigin, resolveCollisions } from '../src/scene/collisions.ts'
+import { MEDIA, PHOTOS, PHOTO_KEYS, VIDEO, mediaIndex, photoSrc, thumbSrc } from '../src/media.ts'
+import { D, EYE, SITE_DIMENSIONS, W, WAYPOINTS, XR_WAYPOINTS } from '../src/data.ts'
+import { isBlocked, moveXROrigin, resolveCollisions, teleportXROrigin } from '../src/scene/collisions.ts'
 import { watchKeys } from '../src/scene/keyboard.ts'
 import { nextWebGLAttempt } from '../src/webglRecovery.ts'
 
@@ -25,6 +26,14 @@ test('WebGL failures allow one retry in lightweight mode', () => {
   assert.equal(nextWebGLAttempt('failed'), 'failed')
 })
 
+test('model depths account for the full footprint and waypoints land outside obstacles', () => {
+  assert.equal(SITE_DIMENSIONS.coveredDepth + SITE_DIMENSIONS.patioDepth, D)
+  assert.equal(SITE_DIMENSIONS.totalArea, W * D)
+  for (const { title, pos: [x, , z] } of WAYPOINTS) {
+    assert.equal(isBlocked(x, z, true), false, title)
+  }
+})
+
 test('keyboard teardown forgets movement keys released while the scene is unmounted', () => {
   const target = new EventTarget()
   const keys = new Set()
@@ -37,6 +46,21 @@ test('keyboard teardown forgets movement keys released while the scene is unmoun
   const stopAfterRestart = watchKeys(target, keys, () => false, () => {})
   assert.equal(keys.size, 0)
   stopAfterRestart()
+})
+
+test('XR teleport rejects a closed gate and puts an offset headset over a floor-level waypoint', () => {
+  const rig = new Group()
+  rig.position.set(0, 0, 17)
+  rig.rotation.y = Math.PI / 4
+  const head = new Vector3(0.6, 1.7, -0.4)
+  assert.equal(teleportXROrigin(rig, head, 0, 14.9, true), false)
+  assert.deepEqual(rig.position.toArray(), [0, 0, 17])
+  for (const { pos: [x, y, z] } of XR_WAYPOINTS) {
+    assert.equal(y, EYE)
+    assert.equal(teleportXROrigin(rig, head, x, z, true), true)
+    const actual = head.clone().applyQuaternion(rig.quaternion).add(rig.position)
+    assert.ok(actual.distanceTo(new Vector3(x, y, z)) < 1e-10)
+  }
 })
 
 test('XR locomotion shares the pedestrian gate collision and accounts for head offset', () => {

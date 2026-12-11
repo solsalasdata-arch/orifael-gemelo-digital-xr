@@ -41,3 +41,7 @@ body {
 .hotspot-ring { animation: pulse-ring 1.8s ease-out infinite; }
 
 .no-select { user-select: none; -webkit-user-select: none; touch-action: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .landing * { animation: none; transition: none; }
+}

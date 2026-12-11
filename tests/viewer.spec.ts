@@ -1,0 +1,68 @@
+import { expect, test } from '@playwright/test'
+
+test('opens the deep link and returns to the presentation', async ({ page }) => {
+  test.setTimeout(90_000)
+  await page.setViewportSize({ width: 960, height: 540 })
+  await page.goto('/?view=3d&lite')
+  await expect(page.getByRole('button', { name: 'Iniciar recorrido' })).toBeVisible({ timeout: 75_000 })
+  const metrics = await page.evaluate(() => ({
+    firstFrameMs: Math.round(performance.getEntriesByName('orifael:viewer-to-scene', 'measure')[0].duration),
+    sameOriginResourceBytes: performance.getEntriesByType('resource').reduce((sum, entry) => {
+      const resource = entry as PerformanceResourceTiming
+      return sum + (resource.name.startsWith(location.origin + '/') ? resource.transferSize : 0)
+    }, 0),
+  }))
+  console.log('Viewer baseline:', metrics)
+  await expect(page.getByText(`Primer cuadro 3D · ${metrics.firstFrameMs} ms`)).toBeAttached()
+  await page.getByRole('button', { name: /Volver.*Presentación/i }).press('Enter')
+  await expect(page.getByRole('heading', { name: /Del Espacio Físico/ })).toBeVisible()
+  await expect(page).not.toHaveURL(/view=3d/)
+})
+
+test('falls back to survey media without WebGL and restores focus on close', async ({ page }) => {
+  await page.addInitScript(() => {
+    const getContext = HTMLCanvasElement.prototype.getContext
+    HTMLCanvasElement.prototype.getContext = function (type: string, ...args: unknown[]) {
+      return type.startsWith('webgl') ? null : Reflect.apply(getContext, this, [type, ...args])
+    } as typeof getContext
+  })
+  await page.setViewportSize({ width: 320, height: 650 })
+  await page.goto('/?view=3d')
+  await expect(page.getByRole('alert')).toHaveText('No se pudo iniciar el visor 3D en modo liviano.')
+  const open = page.getByRole('button', { name: 'Ver fotos y video sin 3D' })
+  await open.click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toBeVisible()
+  await expect(dialog.getByRole('button', { name: 'Cerrar visor' })).toBeFocused()
+  await page.keyboard.press('ArrowRight')
+  await expect(dialog.getByRole('button', { name: 'Calle Gdor. Tello' })).toHaveAttribute('aria-current', 'true')
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+  await expect(open).toBeFocused()
+  await page.getByRole('button', { name: 'Volver a presentación' }).click()
+  await expect(page.getByRole('heading', { name: /Del Espacio Físico/ })).toBeVisible()
+})
+
+test('compares images by keyboard with reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  const slider = page.getByRole('slider')
+  await slider.focus()
+  await slider.press('End')
+  await expect(slider).toHaveAttribute('aria-valuetext', '100 % de la foto real visible')
+  await expect(page.getByText('Foto real: 100 %')).toBeVisible()
+  await slider.press('Home')
+  await expect(slider).toHaveAttribute('aria-valuenow', '0')
+  await expect(page.getByRole('heading', { name: /Del Espacio Físico/ })).toHaveCSS('transform', 'none')
+})
+
+test('keeps both depth measurements inside their KPI at 1280 px', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  const kpi = page.getByText('profundidades aproximadas según el modelo').locator('..')
+  const value = kpi.locator('div').first()
+  await expect(value).toHaveText('23,9 m + 6,1 m')
+  await page.evaluate(() => document.fonts.ready)
+  expect(await value.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+})

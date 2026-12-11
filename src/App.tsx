@@ -1,7 +1,10 @@
 import { lazy, Suspense, useCallback, useState } from 'react'
 import { LandingPage } from './components/LandingPage'
 
-const Viewer3D = lazy(() => import('./Viewer3D'))
+const Viewer3D = lazy(() => {
+  performance.mark('orifael:viewer-requested')
+  return import('./Viewer3D')
+})
 
 type View = 'landing' | 'viewer'
 
@@ -18,6 +21,7 @@ function setViewParam(view: View) {
 export default function App() {
   const [view, setView] = useState<View>(initialView)
   const go = useCallback((v: View) => {
+    if (v === 'viewer') performance.mark('orifael:viewer-requested')
     setViewParam(v)
     setView(v)
   }, [])

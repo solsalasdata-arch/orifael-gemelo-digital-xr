@@ -20,7 +20,7 @@ Autora: **Lic. Sol Brenda Salas** — Especialista en IA, Visión por Computador
   - Corte de cubierta y portones abiertos o cerrados.
   - Etiquetas CAD, que se pueden ocultar.
   - 4 hotspots técnicos, minimapa, métricas espaciales, FPS y polígonos.
-- **Visor de Relevamiento Real 1:1:** fotos y video del pasillo operativo a tamaño real o lado a lado con el modelo 3D. Rostros y patentes difuminados.
+- **Visor de Relevamiento Real 1:1:** fotos y video del pasillo operativo a tamaño real o, si hay espacio, lado a lado con el modelo 3D.
 - **Render:** PBR con HDRI diurno, niebla a 80 m, N8AO, ACES Filmic, sombras de contacto y piso reflectante.
 
 ## Stack
@@ -40,15 +40,37 @@ npm run build    # genera dist/ (base relativa './', apto GitHub Pages)
 npm run preview
 ```
 
-La URL principal abre la presentación y el comparador de fachada. Elegí **Abrir Gemelo 3D** o agregá `?view=3d` para entrar directamente; **Volver a presentación** cierra el visor.
+La URL canónica declarada es [Vercel](https://orifael-xr.vercel.app/). El workflow **Deploy to GitHub Pages** publica un [espejo en Pages](https://solsalasdata-arch.github.io/orifael-gemelo-digital-xr/); Pages debe estar habilitado con GitHub Actions como fuente en la configuración del repositorio. Para preview local usá `localhost`; para un host remoto propio, configurá únicamente ese nombre con `__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS`.
 
-En escritorio, usá teclado y mouse (activá **Mirar con mouse** para capturar el puntero). En móvil, arrastrá para mirar y usá los botones táctiles para moverte. El perfil liviano se selecciona en pantallas pequeñas o con puntero táctil: podés forzarlo con `?view=3d&lite` o forzar el perfil completo con `?view=3d&hq`. Si se pierde el contexto WebGL, el visor reintenta una vez en modo liviano sin recargar la página. Si vuelve a fallar, podés regresar a la presentación.
+La portada abre la presentación y el comparador de fachada. Elegí **Abrir Gemelo 3D** o agregá `?view=3d` para entrar directamente; **Volver a presentación** cierra el visor.
 
-Para VR, abrí la URL HTTPS en el navegador de Meta Quest y elegí **Enter VR / WebXR**. Usá el joystick de movimiento y el giro por pasos; el desplazamiento virtual respeta los obstáculos y los portones cerrados. El recorrido 3D sin visor no requiere WebXR.
+En escritorio, usá teclado y mouse (activá **Mirar con mouse** para capturar el puntero). En móvil, arrastrá para mirar y usá los botones táctiles para moverte. El perfil liviano se selecciona en pantallas pequeñas o con puntero táctil: podés forzarlo con `?view=3d&lite` o forzar el perfil completo con `?view=3d&hq`. Si se pierde el contexto WebGL, el visor reintenta una vez en modo liviano sin recargar la página. Si vuelve a fallar, podés abrir las fotos y el video sin 3D o regresar a la presentación.
+
+Para VR, abrí la URL HTTPS en el navegador de Meta Quest y elegí **Enter VR / WebXR**. Usá el joystick de movimiento y el giro por pasos, o apuntá a un cartel de destino y accioná el gatillo para teletransportarte. El desplazamiento virtual respeta los obstáculos y los portones cerrados. El recorrido 3D sin visor no requiere WebXR.
 
 ### Alcance de la vista BIM
 
 El modo **Vista estructural / Rayos X** cambia la visualización del modelo 3D del relevamiento: resalta muros, columnas, vigas y losa y muestra cotas de referencia. No importa ni exporta IFC, no sustituye documentación de obra o un modelo BIM interoperable y no realiza cálculos estructurales ni simulaciones operativas.
+
+Los portones cerrados se representan como planos en Rayos X y conservan sus colisiones; abrirlos habilita el paso también en esa vista. Las superficies y el volumen del HUD son estimaciones del modelo, no mediciones certificadas. El dato publicado de 28 pallets no es un conteo de las instancias del modelo.
+
+## Validación
+
+`npx playwright install chromium` y `npm run test:browser` después de compilar reproducen la prueba de Chromium; la CI también ejecuta lint, build, pruebas unitarias y auditoría npm.
+
+| Plataforma | Qué revisar |
+| --- | --- |
+| Chromium escritorio | Abrir `?view=3d`, volver a la portada, forzar WebGL no disponible, recorrer fotos con flechas, cerrar con Escape y comprobar retorno del foco. |
+| Móvil físico | Gestos, ancho de galería y controles táctiles; comparar `?lite` con `?hq`. |
+| Meta Quest físico | HTTPS, entrada/salida, mandos y giros, teletransporte desde reposo, límites con portones abiertos/cerrados y acceso a hotspots. Las fichas HTML de escritorio no se muestran en inmersión. |
+
+Para perfilar, cargá `?view=3d` con caché fría y registrá en DevTools los bytes transferidos y la marca `orifael:viewer-to-scene` (primer cuadro de la escena lista, no tiempo de pintado de GPU). Tras estabilizar la misma vista, registrá draw calls y p50/p95 del tiempo entre cuadros del HUD. En Quest usá inspección remota y medí también en sesión; anotá equipo, navegador, resolución, red y perfil. No fijes presupuestos de hardware con resultados de emulación.
+
+## Privacidad de medios
+
+Antes de incorporar o republicar un lote, revisá a resolución completa las fotos, las miniaturas, las imágenes de comparación, la portada social, el póster y todos los cuadros de la exportación de video. Buscá rostros, patentes, datos legibles y metadatos sensibles; regenerá derivados públicos y repetí la revisión tras cualquier cambio. No agregues originales internos a `public/` ni al historial Git.
+
+El repositorio atribuye el relevamiento a Distribuidora Orifael y menciona referencias de Street View, pero no contiene un registro verificable de autorización por pieza. Mantené ese registro fuera del repositorio público (origen, titular, licencia/permiso, alcance, fecha, versión saneada y revisión); no publiques material nuevo con autorización pendiente. Una revisión preliminar del material existente no certifica el lote.
 
 ## Atajos
 
@@ -63,7 +85,9 @@ El modo **Vista estructural / Rayos X** cambia la visualización del modelo 3D d
 
 ## Estructura
 
-- `src/data.ts`: dimensiones, fachada, planta, waypoints, hotspots, colisiones y fotos.
+- `src/siteModel.ts`: dimensiones, fachada y planta compartidas con el minimapa.
+- `src/data.ts`: waypoints, hotspots, colisiones y métricas del sitio.
+- `src/media.ts` y `src/scene/PhotoCrop.tsx`: catálogo y recortes fotográficos de la escena.
 - `src/scene/Shell.tsx`: losa, muros, estructura, fachada, portones, playón y linderos.
 - `src/scene/RealSite.tsx`: interior (salón, oficina, cocina, baño, estanterías, pallets, WIEBEL, patio).
 - `src/ui/`: HUD, minimapa y visor 1:1.
