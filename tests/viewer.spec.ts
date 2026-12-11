@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 
 test('opens the deep link and returns to the presentation', async ({ page }) => {
   test.setTimeout(90_000)
+  await page.setViewportSize({ width: 960, height: 540 })
   await page.goto('/?view=3d&lite')
   await expect(page.getByRole('button', { name: 'Iniciar recorrido' })).toBeVisible({ timeout: 75_000 })
   const metrics = await page.evaluate(() => ({
@@ -13,7 +14,7 @@ test('opens the deep link and returns to the presentation', async ({ page }) => 
   }))
   console.log('Viewer baseline:', metrics)
   await expect(page.getByText(`Primer cuadro 3D · ${metrics.firstFrameMs} ms`)).toBeAttached()
-  await page.getByRole('button', { name: /Volver.*Presentación/i }).click()
+  await page.getByRole('button', { name: /Volver.*Presentación/i }).press('Enter')
   await expect(page.getByRole('heading', { name: /Del Espacio Físico/ })).toBeVisible()
   await expect(page).not.toHaveURL(/view=3d/)
 })
