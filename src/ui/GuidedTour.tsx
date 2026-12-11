@@ -29,7 +29,7 @@ export function GuidedTour({ initialStop }: { initialStop: TourStop }) {
   if (inXR) return null
 
   return (
-    <aside aria-label="Visita guiada" className="glass pointer-events-auto absolute right-3 bottom-16 z-20 w-80 max-w-[calc(100%-1.5rem)] rounded p-3 text-[12px]">
+    <aside aria-label="Visita guiada" className="glass pointer-events-auto absolute right-3 bottom-32 z-20 w-80 max-w-[calc(100%-1.5rem)] rounded p-3 text-[12px] sm:bottom-16">
       <div aria-live="polite">
         <p className="font-mono text-mint">Visita guiada · {index + 1} / {TOUR_STOPS.length}</p>
         <h2 className="mt-1 text-base font-bold text-white">{stop.title}</h2>

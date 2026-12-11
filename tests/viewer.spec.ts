@@ -102,6 +102,14 @@ test('opens a shared tour stop and provides quick navigation on narrow screens',
   await expect(tour.getByRole('heading', { name: 'Estructura de cubierta' })).toBeVisible()
   await tour.getByRole('button', { name: 'Compartir parada' }).press('Enter')
   await expect(tour.getByRole('textbox', { name: 'Enlace a esta parada' })).toHaveValue(/view=3d.*tour=cubierta/)
+  for (const name of ['▲', 'SUBIR']) {
+    const control = page.getByRole('button', { name, exact: true })
+    await expect(control).toBeVisible()
+    expect(await control.evaluate((button) => {
+      const { x, y, width, height } = button.getBoundingClientRect()
+      return button.contains(document.elementFromPoint(x + width / 2, y + height / 2))
+    }), `touch control ${name} should receive taps`).toBe(true)
+  }
   await tour.getByRole('button', { name: 'Foto del lugar' }).press('Enter')
   const gallery = page.getByRole('dialog')
   await expect(gallery.getByRole('button', { name: 'Losa y columnas', exact: true })).toHaveAttribute('aria-current', 'true')
