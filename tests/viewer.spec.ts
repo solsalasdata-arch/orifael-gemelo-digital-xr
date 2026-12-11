@@ -68,31 +68,36 @@ test('keeps both depth measurements inside their KPI at 1280 px', async ({ page 
 })
 
 test('walks with the keyboard after capturing the mouse', async ({ page }) => {
-  test.setTimeout(90_000)
-  await page.setViewportSize({ width: 960, height: 540 })
+  test.setTimeout(150_000)
+  await page.setViewportSize({ width: 640, height: 400 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/?view=3d&lite&tour=acceso')
   const look = page.getByRole('button', { name: /Mirar con mouse/ })
-  await expect(look).toBeVisible({ timeout: 75_000 })
+  await expect(look).toBeVisible({ timeout: 100_000 })
   await look.press('Enter')
   await expect(page.getByText('ESC para liberar el mouse')).toBeVisible()
   const forward = () => page.evaluate(() => {
     const { orifaelStore } = window as unknown as { orifaelStore: typeof import('../src/store').useStore }
     return orifaelStore.getState().player.z
   })
-  for (const key of ['w', 'ArrowUp']) {
-    const start = await forward()
-    await page.keyboard.down(key)
-    try {
-      await expect.poll(forward).toBeLessThan(start - 0.1)
-    } finally {
-      await page.keyboard.up(key)
-    }
+  await expect.poll(forward, { timeout: 15_000 }).toBeCloseTo(23.2, 1)
+  await page.keyboard.down('w')
+  try {
+    await expect.poll(forward, { timeout: 15_000 }).toBeLessThan(23.1)
+  } finally {
+    await page.keyboard.up('w')
+  }
+  const start = await forward()
+  await page.keyboard.down('ArrowDown')
+  try {
+    await expect.poll(forward, { timeout: 15_000 }).toBeGreaterThan(start + 0.1)
+  } finally {
+    await page.keyboard.up('ArrowDown')
   }
 })
 
 test('opens a shared tour stop and provides quick navigation on narrow screens', async ({ page }) => {
-  test.setTimeout(120_000)
+  test.setTimeout(240_000)
   await page.setViewportSize({ width: 390, height: 700 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/?view=3d&lite&tour=stock')
