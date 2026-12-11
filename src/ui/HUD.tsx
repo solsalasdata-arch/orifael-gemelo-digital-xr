@@ -290,7 +290,7 @@ function MiniMap() {
         <span className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-mint/80">Planta · Navegación</span>
         <span className="text-[10px] text-slate-400">clic = ir</span>
       </div>
-      <svg viewBox="-16.5 -8.2 47 16.4" className="w-full cursor-crosshair rounded-[3px] bg-black/35" onClick={onClick}>
+      <svg aria-label="Planta interactiva de la nave" viewBox="-16.5 -8.2 47 16.4" className="w-full cursor-crosshair rounded-[3px] bg-black/35" onClick={onClick}>
         <g data-plan transform="rotate(-90)">
           {r(-9, 9, STREET.z0, STREET.z1, '#3d4044', 0.8)}
           {r(-7.3, 7.3, SIDEWALK.z0, SIDEWALK.z1, '#9a9792', 0.55)}
@@ -554,9 +554,7 @@ export function HUD({ onBack, firstFrameMs, tourStop }: { onBack?: () => void; f
             {started && !hudOpen && !tourStop && <QuickViews />}
             {hudOpen && <Panel firstFrameMs={firstFrameMs} />}
           </div>
-          <div className="absolute top-3 right-3 hidden sm:block">
-            <MiniMap />
-          </div>
+          {!tourStop && <div className="absolute top-3 right-3 hidden sm:block"><MiniMap /></div>}
         </>
       )}
 
@@ -595,7 +593,12 @@ export function HUD({ onBack, firstFrameMs, tourStop }: { onBack?: () => void; f
         <VRButton />
       </div>
 
-      {tourStop ? <GuidedTour initialStop={tourStop} /> : <Welcome />}
+      {tourStop ? (
+        <div className="absolute top-12 right-3 bottom-32 z-20 flex w-80 max-w-[calc(100%-1.5rem)] flex-col gap-2 sm:top-3 sm:[@media(min-height:28rem)]:bottom-16 pointer-coarse:bottom-32 sm:[@media(max-height:28rem)]:w-auto sm:[@media(max-height:28rem)]:flex-row-reverse">
+          {!inXR && <div className="ml-auto shrink-0 self-start"><MiniMap /></div>}
+          <GuidedTour initialStop={tourStop} />
+        </div>
+      ) : <Welcome />}
       <Viewer />
     </div>
   )

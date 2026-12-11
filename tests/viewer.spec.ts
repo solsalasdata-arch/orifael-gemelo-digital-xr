@@ -112,13 +112,22 @@ test('opens a shared tour stop and provides quick navigation on narrow screens',
   await expect(tour.getByRole('heading', { name: 'Estructura de cubierta' })).toBeVisible()
   await tour.getByRole('button', { name: 'Compartir parada' }).press('Enter')
   await expect(tour.getByRole('textbox', { name: 'Enlace a esta parada' })).toHaveValue(/view=3d.*tour=cubierta/)
-  for (const name of ['▲', 'SUBIR']) {
-    const control = page.getByRole('button', { name, exact: true })
-    await expect(control).toBeVisible()
-    expect(await control.evaluate((button) => {
-      const { x, y, width, height } = button.getBoundingClientRect()
-      return button.contains(document.elementFromPoint(x + width / 2, y + height / 2))
-    }), `touch control ${name} should receive taps`).toBe(true)
+  for (const [width, height] of [[390, 844], [844, 390], [667, 375]]) {
+    await page.setViewportSize({ width, height })
+    const blocked = await page.evaluate(() => {
+      const buttons = [...document.querySelectorAll('button')]
+      const hits = (element: Element | null | undefined, x: number, y: number) => {
+        if (!element) return false
+        const rect = element.getBoundingClientRect()
+        return element.contains(document.elementFromPoint(rect.x + rect.width * x, rect.y + rect.height * y))
+      }
+      const map = document.querySelector('svg[aria-label="Planta interactiva de la nave"]')
+      return [
+        ...['▲', 'SUBIR'].filter((name) => !hits(buttons.find((button) => button.textContent === name), 0.5, 0.5)),
+        ...(!hits(map, 0.25, 0.75) ? ['Planta interactiva de la nave'] : []),
+      ]
+    })
+    expect(blocked, `controls blocked at ${width}×${height}`).toEqual([])
   }
   await page.setViewportSize({ width: 844, height: 200 })
   expect(await tour.evaluate((card) => card.getBoundingClientRect().top)).toBeGreaterThanOrEqual(0)
