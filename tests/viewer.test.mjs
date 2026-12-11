@@ -2,8 +2,9 @@ import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { test } from 'node:test'
 import { Group, Vector3 } from 'three'
-import { MEDIA, PHOTOS, PHOTO_KEYS, VIDEO, mediaIndex, photoSrc, thumbSrc } from '../src/data.ts'
-import { moveXROrigin, resolveCollisions } from '../src/scene/collisions.ts'
+import { MEDIA, PHOTOS, PHOTO_KEYS, VIDEO, mediaIndex, photoSrc, thumbSrc } from '../src/media.ts'
+import { D, SITE_DIMENSIONS, W, WAYPOINTS } from '../src/data.ts'
+import { isBlocked, moveXROrigin, resolveCollisions } from '../src/scene/collisions.ts'
 import { watchKeys } from '../src/scene/keyboard.ts'
 import { nextWebGLAttempt } from '../src/webglRecovery.ts'
 
@@ -23,6 +24,14 @@ test('WebGL failures allow one retry in lightweight mode', () => {
   assert.equal(nextWebGLAttempt('initial'), 'lite')
   assert.equal(nextWebGLAttempt('lite'), 'failed')
   assert.equal(nextWebGLAttempt('failed'), 'failed')
+})
+
+test('model depths account for the full footprint and waypoints land outside obstacles', () => {
+  assert.equal(SITE_DIMENSIONS.coveredDepth + SITE_DIMENSIONS.patioDepth, D)
+  assert.equal(SITE_DIMENSIONS.totalArea, W * D)
+  for (const { title, pos: [x, , z] } of WAYPOINTS) {
+    assert.equal(isBlocked(x, z, true), false, title)
+  }
 })
 
 test('keyboard teardown forgets movement keys released while the scene is unmounted', () => {

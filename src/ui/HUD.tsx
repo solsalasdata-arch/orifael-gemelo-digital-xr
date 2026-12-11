@@ -1,8 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import {
-  BEV_PALLETS, CRATE_WALL, FRONT, GATE1_X, HALF_D, BATH, HOTSPOTS, KITCHEN, MEDIA, METRICS, ROOF_Z0, OFFICE, PHOTOS, PHOTO_KEYS, PICKUP, SALON, SHELF_RUN, SIDEWALK, STACKER, STREET, VIDEO, WAYPOINTS, ZONES, ZONE_HOTSPOT,
-  mediaIndex, thumbSrc, zoneAt, type Zone,
+  BEV_PALLETS, CRATE_WALL, D, FRONT, GATE1_X, HALF_D, HALF_W, IN_X, IN_Z, BATH, HOTSPOTS, KITCHEN, METRICS, ROOF_Z0, OFFICE, PICKUP, SALON, SHELF_RUN, SIDEWALK, STACKER, STREET, W, WAYPOINTS, zoneAt,
 } from '../data'
+import { MEDIA, PHOTOS, PHOTO_KEYS, VIDEO, ZONES, ZONE_HOTSPOT, mediaIndex, thumbSrc, type Zone } from '../media'
 import { isBlocked } from '../scene/collisions'
 import { useStore } from '../store'
 import { xrStore } from '../xr'
@@ -290,7 +290,7 @@ function MiniMap() {
         <g data-plan transform="rotate(-90)">
           {r(-9, 9, STREET.z0, STREET.z1, '#3d4044', 0.8)}
           {r(-7.3, 7.3, SIDEWALK.z0, SIDEWALK.z1, '#9a9792', 0.55)}
-          <rect x={-6.5} y={-15} width={13} height={30} fill="rgba(168,230,207,0.06)" stroke="#A8E6CF" strokeOpacity={0.75} strokeWidth={0.22} />
+          <rect x={-HALF_W} y={-HALF_D} width={W} height={D} fill="rgba(168,230,207,0.06)" stroke="#A8E6CF" strokeOpacity={0.75} strokeWidth={0.22} />
           {r(FRONT.gate1.x0, FRONT.gate1.x1, 14.7, 15.3, '#8e979f')}
           {r(FRONT.gate2.x0, FRONT.gate2.x1, 14.7, 15.3, '#c9ced2')}
           {r(FRONT.door.x - 0.45, FRONT.door.x + 0.45, 14.7, 15.3, '#0b0f14')}
@@ -301,8 +301,8 @@ function MiniMap() {
             <rect key={`${x}${z}`} x={x - 0.6} y={z - 0.5} width={1.2} height={1} fill="#1d5eaa" opacity={0.9} />
           ))}
           {r(CRATE_WALL.x0, CRATE_WALL.x1, CRATE_WALL.z0, CRATE_WALL.z1, '#c3202b', 0.8)}
-          {r(-6.25, 6.25, -14.75, ROOF_Z0, '#6f8f6a', 0.28)}
-          <line x1={-6.5} x2={6.5} y1={ROOF_Z0} y2={ROOF_Z0} stroke="#A8E6CF" strokeWidth={0.12} strokeDasharray="0.5 0.35" />
+          {r(-IN_X, IN_X, -IN_Z, ROOF_Z0, '#6f8f6a', 0.28)}
+          <line x1={-HALF_W} x2={HALF_W} y1={ROOF_Z0} y2={ROOF_Z0} stroke="#A8E6CF" strokeWidth={0.12} strokeDasharray="0.5 0.35" />
           {r(KITCHEN.x0, KITCHEN.x1, KITCHEN.z0, KITCHEN.z1, '#d9cfb8', 0.85)}
           {r(BATH.x0, BATH.x1, BATH.z0, BATH.z1, '#cfe3ea', 0.85)}
           <rect x={PICKUP.x - 0.95} y={PICKUP.z - 3.3} width={1.9} height={6.2} fill="#e8e8e8" rx={0.3} />

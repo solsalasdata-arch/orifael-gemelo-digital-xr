@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { MEDIA, PHOTOS, VIDEO, ZONES, ZONE_HOTSPOT, photoSrc, thumbSrc } from '../data'
+import { MEDIA, PHOTOS, VIDEO, ZONES, ZONE_HOTSPOT, photoSrc, thumbSrc } from '../media'
 import { useStore } from '../store'
 
 export function Viewer() {

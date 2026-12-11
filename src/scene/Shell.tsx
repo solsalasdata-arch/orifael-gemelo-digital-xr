@@ -9,7 +9,7 @@ import { bimRoofMat, bimSolidMat, bimWallMat, columnMat, concreteBeamMat, darkSt
 import { useStore } from '../store'
 import { asphaltTex, concreteNormalTex, concreteTex, glassBlockTex, repeated, rng, rustTex, sidewalkTex, stoneTex } from '../textures'
 import { InstancedBoxes, boxAt } from './Instanced'
-import { PhotoCrop } from './RealSite'
+import { PhotoCrop } from './PhotoCrop'
 
 type M = THREE.Material | THREE.Material[]
 
@@ -216,7 +216,13 @@ function Gates() {
     () => [g1.x0, g1.x1, g2.x0, g2.x1].map((x, i) => boxAt(x + (i % 2 ? -0.04 : 0.04), (i < 2 ? g1.h : gy) / 2, z, 0.08, i < 2 ? g1.h : gy, 0.1)),
     [g1, g2, gy, z],
   )
-  if (bim) return null
+  if (bim) return closed ? (
+    <group>
+      {[g1, g2].map((gate) => (
+        <B key={gate.x0} p={[(gate.x0 + gate.x1) / 2, gate.h / 2, z]} s={[gate.x1 - gate.x0, gate.h, 0.08]} m={bimWallMat()} cast={false} />
+      ))}
+    </group>
+  ) : null
   return (
     <group>
       <InstancedBoxes matrices={grill} material={blackMat()} />

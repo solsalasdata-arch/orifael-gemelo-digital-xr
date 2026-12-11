@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { BeforeAfterSlider } from './BeforeAfterSlider'
-import { PHOTO_KEYS } from '../data'
+import { MEDIA, PHOTO_KEYS } from '../media'
+import { D, SITE_DIMENSIONS, W } from '../siteModel'
 
 const INK = '#090D16'
 const STONE = '#F4F4F2'
@@ -130,14 +131,14 @@ function CountUp({ to, decimals = 0, duration = 1600 }: { to: number; decimals?:
 }
 
 const KPIS: Kpi[] = [
-  { value: <><CountUp to={390} /> m²</>, label: 'Superficie total relevada', note: '13 m frente × 30 m fondo' },
+  { value: <><CountUp to={SITE_DIMENSIONS.totalArea} /> m²</>, label: 'Superficie total relevada', note: `${W} m frente × ${D} m fondo` },
   {
-    value: <><CountUp to={24} /> m + <CountUp to={6} /> m</>,
+    value: <><CountUp to={SITE_DIMENSIONS.coveredDepth} decimals={1} /> m + <CountUp to={SITE_DIMENSIONS.patioDepth} decimals={1} /> m</>,
     label: 'Nave cubierta en losa plana de H°A° + patio operativo descubierto',
-    note: 'altura libre 4,60 m',
+    note: 'profundidades aproximadas según el modelo',
   },
   { value: <><CountUp to={28} /> pallets</>, label: 'Bebidas en doble estiba sobre el lateral derecho de la nave', note: 'Quilmes · Coca-Cola' },
-  { value: <><CountUp to={PHOTO_KEYS.length} /> + <CountUp to={1} /></>, label: 'Registros fotográficos reales y video operativo integrados en el visor 1:1', note: 'rostros y patentes difuminados' },
+  { value: <><CountUp to={PHOTO_KEYS.length} /> + <CountUp to={MEDIA.length - PHOTO_KEYS.length} /></>, label: 'Registros fotográficos reales y video operativo integrados en el visor 1:1', note: 'rostros y patentes difuminados' },
   { value: 'WebXR', label: 'Compatible con navegador de escritorio, móvil y visores Meta Quest', note: 'sin instalación' },
 ]
 

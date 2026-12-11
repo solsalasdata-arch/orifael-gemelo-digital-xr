@@ -2,7 +2,8 @@ import { Billboard, Html } from '@react-three/drei'
 import { useFrame, type ThreeEvent } from '@react-three/fiber'
 import { useRef, useState } from 'react'
 import * as THREE from 'three'
-import { HOTSPOTS, PHOTOS, PHOTO_KEYS, mediaIndex, photoSrc, thumbSrc, type Hotspot, type PhotoKey } from '../data'
+import { HOTSPOTS, type Hotspot } from '../data'
+import { PHOTOS, PHOTO_KEYS, mediaIndex, photoSrc, thumbSrc, type PhotoKey } from '../media'
 import { useStore } from '../store'
 
 function Marker({ h }: { h: Hotspot }) {
