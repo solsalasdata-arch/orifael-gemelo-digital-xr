@@ -53,7 +53,7 @@ export const VIDEO = {
   src: `${BASE_URL}media/pasillo_operativo.mp4`,
   poster: `${BASE_URL}media/pasillo_operativo.jpg`,
   title: 'Video real · Pasillo operativo con apilador WIEBEL',
-  caption: 'Recorrido real del pasillo central: apilador eléctrico WIEBEL con cajones de bebidas hacia el despacho. Rostro de menor difuminado · sin audio.',
+  caption: 'Recorrido real del pasillo central: apilador eléctrico WIEBEL con cajones de bebidas hacia el despacho. Sin audio.',
 }
 
 export type Media = { kind: 'video' } | { kind: 'photo'; k: PhotoKey }

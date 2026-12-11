@@ -101,7 +101,7 @@ function MediaGallery() {
         </div>
       ))}
       <p className="text-[10.5px] text-slate-400">
-        {MEDIA.length} medios de las carpetas «perspectivas» y «si». Clic para abrir en grande, ver a tamaño real 1:1 o lado a lado con el 3D. Rostros y patentes difuminados.
+        {MEDIA.length} medios de las carpetas «perspectivas» y «si». Clic para abrir en grande, ver a tamaño real 1:1 o lado a lado con el 3D.
       </p>
     </Section>
   )

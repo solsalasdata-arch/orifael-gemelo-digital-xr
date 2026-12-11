@@ -141,7 +141,7 @@ const KPIS: Kpi[] = [
     note: 'profundidades aproximadas según el modelo',
   },
   { value: <><CountUp to={28} /> pallets</>, label: 'Bebidas en doble estiba sobre el lateral derecho de la nave', note: 'Quilmes · Coca-Cola' },
-  { value: <><CountUp to={PHOTO_KEYS.length} /> + <CountUp to={MEDIA.length - PHOTO_KEYS.length} /></>, label: 'Registros fotográficos reales y video operativo integrados en el visor 1:1', note: 'rostros y patentes difuminados' },
+  { value: <><CountUp to={PHOTO_KEYS.length} /> + <CountUp to={MEDIA.length - PHOTO_KEYS.length} /></>, label: 'Registros fotográficos reales y video operativo integrados en el visor 1:1', note: 'catálogo del relevamiento' },
   { value: 'WebXR', label: 'Compatible con navegador de escritorio, móvil y visores Meta Quest', note: 'sin instalación' },
 ]
 
@@ -220,8 +220,8 @@ export function LandingPage({ onEnter }: { onEnter: () => void }) {
               Del Espacio Físico al Gemelo Digital <span style={{ color: MINT }}>1:1.</span>
             </h1>
             <p className="mt-8 max-w-2xl text-[17px] leading-relaxed text-slate-300 italic md:text-[19px]" style={heroStep(2)}>
-              Digitalización arquitectónica y simulación operativa de Distribuidora Orifael (Gdor. Tello 437). Un recorrido inmersivo desarrollado para
-              inspección estructural BIM, planificación logística y visualización en Realidad Virtual.
+              Reconstrucción navegable de Distribuidora Orifael (Gdor. Tello 437), basada en el relevamiento del sitio. Un recorrido inmersivo para
+              inspección visual de la estructura, exploración de la distribución y visualización en realidad virtual.
             </p>
             <div className="mt-11 flex flex-wrap gap-3" style={heroStep(3)}>
               <button onClick={onEnter} className="rounded-full px-6 py-3.5 text-[15px] font-semibold transition hover:brightness-110" style={{ background: MINT, color: INK }}>

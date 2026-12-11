@@ -106,7 +106,6 @@ function MediaDialog({ viewer: v, canCompare }: { viewer: NonNullable<ReturnType
         <span className="mr-2 rounded bg-bordo px-1.5 py-0.5 text-[10.5px] font-bold text-mint">{m.kind === 'video' ? 'VIDEO REAL' : ZONES[zone]}</span>
         {m.kind === 'video' ? <b className="mr-1">{VIDEO.title}.</b> : null}
         {caption}
-        <span className="ml-2 text-[11px] text-slate-500">Rostros y patentes difuminados.</span>
       </div>
       <div className="scroll-thin flex gap-1 overflow-x-auto px-3 pb-3">
         {MEDIA.map((it, i) => (
