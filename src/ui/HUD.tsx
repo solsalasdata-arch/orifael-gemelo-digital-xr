@@ -595,7 +595,7 @@ export function HUD({ onBack, firstFrameMs, tourStop }: { onBack?: () => void; f
 
       {tourStop ? (
         <div className="absolute top-12 right-3 bottom-32 z-20 flex w-80 max-w-[calc(100%-1.5rem)] flex-col gap-2 sm:top-3 sm:[@media(min-height:28rem)]:bottom-16 pointer-coarse:bottom-32 sm:[@media(max-height:28rem)]:w-auto sm:[@media(max-height:28rem)]:flex-row-reverse">
-          {!inXR && <div className="ml-auto shrink-0 self-start"><MiniMap /></div>}
+          {!inXR && <div className="ml-auto shrink-0 self-start max-sm:[@media(max-height:25rem)]:hidden"><MiniMap /></div>}
           <GuidedTour initialStop={tourStop} />
         </div>
       ) : <Welcome />}
