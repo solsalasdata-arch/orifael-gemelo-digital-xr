@@ -44,6 +44,8 @@ La URL canónica declarada es [Vercel](https://orifael-xr.vercel.app/). El workf
 
 La portada abre la presentación y el comparador de fachada. Elegí **Abrir Gemelo 3D** o agregá `?view=3d` para entrar directamente; **Volver a presentación** cierra el visor.
 
+**Hacer visita guiada** recorre el acceso, el stock, la cubierta y el despacho a tu ritmo. Cada parada ofrece una foto del relevamiento y un enlace directo para compartirla, por ejemplo `?view=3d&tour=cubierta`.
+
 En escritorio, usá teclado y mouse (activá **Mirar con mouse** para capturar el puntero). En móvil, arrastrá para mirar y usá los botones táctiles para moverte. El perfil liviano se selecciona en pantallas pequeñas o con puntero táctil: podés forzarlo con `?view=3d&lite` o forzar el perfil completo con `?view=3d&hq`. Si se pierde el contexto WebGL, el visor reintenta una vez en modo liviano sin recargar la página. Si vuelve a fallar, podés abrir las fotos y el video sin 3D o regresar a la presentación.
 
 Para VR, abrí la URL HTTPS en el navegador de Meta Quest y elegí **Enter VR / WebXR**. Usá el joystick de movimiento y el giro por pasos, o apuntá a un cartel de destino y accioná el gatillo para teletransportarte. El desplazamiento virtual respeta los obstáculos y los portones cerrados. El recorrido 3D sin visor no requiere WebXR.

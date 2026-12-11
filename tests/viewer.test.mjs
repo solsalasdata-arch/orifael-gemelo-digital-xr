@@ -7,6 +7,22 @@ import { BEV_PALLETS, D, EYE, HOTSPOTS, METRICS, SITE_DIMENSIONS, W, WAYPOINTS, 
 import { isBlocked, moveXROrigin, resolveCollisions, teleportXROrigin } from '../src/scene/collisions.ts'
 import { watchKeys } from '../src/scene/keyboard.ts'
 import { nextWebGLAttempt } from '../src/webglRecovery.ts'
+import { readTourStop, TOUR_STOPS, tourURL } from '../src/tour.ts'
+
+test('tour links keep the deployment path and profile and select only known stops', () => {
+  const original = new URL('https://example.org/orifael/?lite')
+  for (const { id, waypoint, photo } of TOUR_STOPS) {
+    assert.ok(WAYPOINTS.some(({ id }) => id === waypoint))
+    assert.ok(Object.hasOwn(PHOTOS, photo))
+    const link = tourURL(original, id)
+    assert.equal(link.pathname, original.pathname)
+    assert.ok(link.searchParams.has('lite'))
+    assert.equal(link.searchParams.get('view'), '3d')
+    assert.equal(readTourStop(link.search), id)
+  }
+  assert.equal(original.search, '?lite')
+  assert.equal(readTourStop('?tour=unknown'), undefined)
+})
 
 test('the photo catalog feeds the gallery and points to existing files', () => {
   assert.equal(MEDIA.filter(({ kind }) => kind === 'photo').length, PHOTO_KEYS.length)

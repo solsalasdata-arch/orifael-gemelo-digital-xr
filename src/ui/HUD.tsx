@@ -5,7 +5,9 @@ import {
 import { MEDIA, PHOTOS, PHOTO_KEYS, VIDEO, ZONES, ZONE_HOTSPOT, mediaIndex, thumbSrc, type Zone } from '../media'
 import { isBlocked } from '../scene/collisions'
 import { useStore } from '../store'
+import type { TourStop } from '../tour'
 import { xrStore } from '../xr'
+import { GuidedTour } from './GuidedTour'
 import { Viewer } from './Viewer'
 
 function Section({ title, children, right }: { title: string; children: ReactNode; right?: ReactNode }) {
@@ -487,7 +489,7 @@ function Welcome() {
   )
 }
 
-export function HUD({ onBack, firstFrameMs }: { onBack?: () => void; firstFrameMs?: number }) {
+export function HUD({ onBack, firstFrameMs, tourStop }: { onBack?: () => void; firstFrameMs?: number; tourStop?: TourStop }) {
   const hudOpen = useStore((s) => s.hudOpen)
   const mode = useStore((s) => s.mode)
   const flight = useStore((s) => s.flight)
@@ -567,7 +569,7 @@ export function HUD({ onBack, firstFrameMs }: { onBack?: () => void; firstFrameM
         <VRButton />
       </div>
 
-      <Welcome />
+      {tourStop ? <GuidedTour initialStop={tourStop} /> : <Welcome />}
       <Viewer />
     </div>
   )
