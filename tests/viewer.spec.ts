@@ -54,3 +54,14 @@ test('compares images by keyboard with reduced motion', async ({ page }) => {
   await expect(slider).toHaveAttribute('aria-valuenow', '0')
   await expect(page.getByRole('heading', { name: /Del Espacio Físico/ })).toHaveCSS('transform', 'none')
 })
+
+test('keeps both depth measurements inside their KPI at 1280 px', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  const kpi = page.getByText('profundidades aproximadas según el modelo').locator('..')
+  const value = kpi.locator('div').first()
+  await expect(value).toHaveText('23,9 m + 6,1 m')
+  await page.evaluate(() => document.fonts.ready)
+  expect(await value.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+})

@@ -136,7 +136,12 @@ function CountUp({ to, decimals = 0, duration = 1600 }: { to: number; decimals?:
 const KPIS: Kpi[] = [
   { value: <><CountUp to={SITE_DIMENSIONS.totalArea} /> m²</>, label: 'Superficie total relevada', note: `${W} m frente × ${D} m fondo` },
   {
-    value: <><CountUp to={SITE_DIMENSIONS.coveredDepth} decimals={1} /> m + <CountUp to={SITE_DIMENSIONS.patioDepth} decimals={1} /> m</>,
+    value: (
+      <span className="whitespace-normal">
+        <span className="inline-block whitespace-nowrap"><CountUp to={SITE_DIMENSIONS.coveredDepth} decimals={1} /> m</span>{' '}
+        <span className="inline-block whitespace-nowrap">+ <CountUp to={SITE_DIMENSIONS.patioDepth} decimals={1} /> m</span>
+      </span>
+    ),
     label: 'Nave cubierta en losa plana de H°A° + patio operativo descubierto',
     note: 'profundidades aproximadas según el modelo',
   },
