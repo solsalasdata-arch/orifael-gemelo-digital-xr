@@ -43,7 +43,7 @@ export function moveXROrigin(origin: Group, head: Vector3, dx: number, dz: numbe
   target.copy(head).applyQuaternion(origin.quaternion).add(origin.position)
   target.x += dx
   target.z += dz
-  resolveCollisions(target, origin.position.y + 0.05, gatesClosed)
+  if (dx !== 0 || dz !== 0) resolveCollisions(target, origin.position.y + 0.05, gatesClosed)
   origin.rotation.y += turn
   head.applyQuaternion(origin.quaternion)
   origin.position.x = target.x - head.x

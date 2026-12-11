@@ -48,3 +48,13 @@ test('a snap turn does not translate an offset headset', () => {
   assert.equal(rig.rotation.y, Math.PI / 4)
   assert.ok(head.applyQuaternion(rig.quaternion).add(rig.position).distanceTo(expected) < 1e-10)
 })
+
+test('a pure snap turn beside a closed gate does not push an overlapping headset through it', () => {
+  const rig = new Group()
+  rig.position.z = 15.4
+  const head = new Vector3(0.2, 1.7, -0.6)
+  const expected = head.clone().add(rig.position)
+  moveXROrigin(rig, head.clone(), 0, 0, Math.PI / 4, true, new Vector3())
+  assert.equal(rig.rotation.y, Math.PI / 4)
+  assert.ok(head.applyQuaternion(rig.quaternion).add(rig.position).distanceTo(expected) < 1e-10)
+})
