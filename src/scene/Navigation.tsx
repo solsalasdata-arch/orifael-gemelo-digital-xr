@@ -233,10 +233,11 @@ function Orbit() {
 
 function XRRig() {
   const origin = useRef<THREE.Group>(null)
-  const { camera, gl } = useThree()
+  const { camera } = useThree()
   const xr = useXRStore()
   const head = useMemo(() => new THREE.Vector3(), [])
   const target = useMemo(() => new THREE.Vector3(), [])
+  const destination = useRef<[number, number] | null>(null)
   const start = useMemo(() => {
     const p = useStore.getState().player
     const yaw = Math.atan2(-p.dx, -p.dz)
@@ -244,6 +245,16 @@ function XRRig() {
     const [x, , z] = XR_WAYPOINTS[0].pos
     return { pos: (inside ? [p.x, 0, p.z] : [x, 0, z]) as [number, number, number], yaw: inside ? yaw : 0 }
   }, [])
+  useFrame(({ gl }, _, frame) => {
+    const pending = destination.current
+    const rig = origin.current
+    const space = gl.xr.getReferenceSpace()
+    const pose = pending && space && frame?.getViewerPose(space)
+    if (!pending || !rig || !pose) return
+    destination.current = null
+    const { x, y, z } = pose.transform.position
+    teleportXROrigin(rig, head.set(x, y, z), pending[0], pending[1], useStore.getState().gatesClosed)
+  })
   useXRControllerLocomotion((velocity, turn, delta, { gl }, frame) => {
     const rig = origin.current
     const referenceSpace = gl.xr.getReferenceSpace()
@@ -266,12 +277,7 @@ function XRRig() {
         <Billboard key={id} position={[x, 1.3, z]}>
           <group onClick={(event) => {
             event.stopPropagation()
-            const rig = origin.current
-            const space = gl.xr.getReferenceSpace()
-            const pose = space && gl.xr.getFrame()?.getViewerPose(space)
-            if (!rig || !pose) return
-            const p = pose.transform.position
-            teleportXROrigin(rig, head.set(p.x, p.y, p.z), x, z, useStore.getState().gatesClosed)
+            destination.current = [x, z]
           }}>
             <LightPanel id={`xr-waypoint-${id}`} lines={[title, 'Gatillo · teletransporte']} style="zone" position={[0, 0, 0]} size={[1.25, 0.33]} frame={false} res={[768, 200]} />
           </group>
