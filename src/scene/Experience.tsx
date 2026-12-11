@@ -148,7 +148,17 @@ function CameraInit() {
   return null
 }
 
-export function Experience({ lowPower }: { lowPower: boolean }) {
+function SceneReady({ onReady }: { onReady: (ready: boolean) => void }) {
+  const sent = useRef(false)
+  useFrame(() => {
+    if (sent.current) return
+    sent.current = true
+    onReady(true)
+  })
+  return null
+}
+
+export function Experience({ lowPower, onReady }: { lowPower: boolean; onReady: (ready: boolean) => void }) {
   const clay = useStore((s) => s.clay)
   return (
     <>
@@ -168,6 +178,7 @@ export function Experience({ lowPower }: { lowPower: boolean }) {
       <Navigation />
       <ClayMode />
       <PostFX />
+      <SceneReady onReady={onReady} />
     </>
   )
 }

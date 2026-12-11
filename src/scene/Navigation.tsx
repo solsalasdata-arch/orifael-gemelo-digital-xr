@@ -6,6 +6,7 @@ import * as THREE from 'three'
 import { PointerLockControls } from 'three/examples/jsm/controls/PointerLockControls.js'
 import { EYE, EYE_MAX, EYE_MIN, HALF_D, HALF_W, ORBIT_VIEW, WAYPOINTS } from '../data'
 import { useStore } from '../store'
+import { MEDIA_SPLIT_QUERY, useMediaQuery } from '../useMediaQuery'
 import { moveXROrigin, resolveCollisions } from './collisions'
 import { watchKeys } from './keyboard'
 
@@ -14,9 +15,10 @@ function isTyping(e: KeyboardEvent) {
   return !!t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')
 }
 
-function useKeyboard() {
+function useKeyboard(modal: boolean) {
   const keys = useMemo(() => new Set<string>(), [])
   useEffect(() => {
+    if (modal) return
     const down = (e: KeyboardEvent) => {
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault()
       const s = useStore.getState()
@@ -31,14 +33,14 @@ function useKeyboard() {
       if (e.code === 'Escape' && s.viewer) s.set({ viewer: null })
     }
     return watchKeys(window, keys, isTyping, down)
-  }, [keys])
+  }, [keys, modal])
   return keys
 }
 
-function WalkControls({ keys }: { keys: ReadonlySet<string> }) {
+function WalkControls({ keys, modal }: { keys: ReadonlySet<string>; modal: boolean }) {
   const { camera, gl, scene, raycaster } = useThree()
   const setEvents = useThree((s) => s.setEvents)
-  const active = useStore((s) => s.mode === 'walk' && !s.flight && !s.inXR)
+  const active = useStore((s) => s.mode === 'walk' && !s.flight && !s.inXR) && !modal
   const vel = useRef(new THREE.Vector3())
   const euler = useMemo(() => new THREE.Euler(0, 0, 0, 'YXZ'), [])
   const bob = useRef(0)
@@ -65,8 +67,9 @@ function WalkControls({ keys }: { keys: ReadonlySet<string> }) {
 
   useEffect(() => {
     plc.enabled = active
+    if (modal) vel.current.set(0, 0, 0)
     if (!active && plc.isLocked) plc.unlock()
-  }, [active, plc])
+  }, [active, modal, plc])
 
   useEffect(() => {
     setEvents({
@@ -297,10 +300,12 @@ function PerfTracker() {
 }
 
 export function Navigation() {
-  const keys = useKeyboard()
+  const wide = useMediaQuery(MEDIA_SPLIT_QUERY)
+  const modal = useStore((s) => s.viewer !== null && (!s.viewer.split || !wide))
+  const keys = useKeyboard(modal)
   return (
     <>
-      <WalkControls keys={keys} />
+      <WalkControls keys={keys} modal={modal} />
       <CameraRig />
       <Orbit />
       <XRStateSync />
