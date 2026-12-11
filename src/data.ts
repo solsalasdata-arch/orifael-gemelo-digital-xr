@@ -118,13 +118,14 @@ export const PHOTOS = {
   rel_4: { file: 'rel_4.jpg', zone: 'gal', short: 'Depósito · losa y escalera', caption: 'Carpeta "si" · Depósito con losa y vigas de H°A°, ladrillo hueco y escalera al entrepiso' },
 } satisfies Record<string, { file: string; zone: Zone; short: string; caption: string }>
 export type PhotoKey = keyof typeof PHOTOS
-export const photoSrc = (k: PhotoKey) => `${import.meta.env.BASE_URL}textures/${PHOTOS[k].file}`
-export const thumbSrc = (k: PhotoKey) => `${import.meta.env.BASE_URL}textures/thumbs/${PHOTOS[k].file}`
+const BASE_URL = import.meta.env?.BASE_URL ?? './'
+export const photoSrc = (k: PhotoKey) => `${BASE_URL}textures/${PHOTOS[k].file}`
+export const thumbSrc = (k: PhotoKey) => `${BASE_URL}textures/thumbs/${PHOTOS[k].file}`
 export const PHOTO_KEYS = Object.keys(PHOTOS) as PhotoKey[]
 
 export const VIDEO = {
-  src: `${import.meta.env.BASE_URL}media/pasillo_operativo.mp4`,
-  poster: `${import.meta.env.BASE_URL}media/pasillo_operativo.jpg`,
+  src: `${BASE_URL}media/pasillo_operativo.mp4`,
+  poster: `${BASE_URL}media/pasillo_operativo.jpg`,
   title: 'Video real · Pasillo operativo con apilador WIEBEL',
   caption: 'Recorrido real del pasillo central: apilador eléctrico WIEBEL con cajones de bebidas hacia el despacho. Rostro de menor difuminado · sin audio.',
 }

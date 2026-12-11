@@ -1,54 +1,18 @@
 import { OrbitControls } from '@react-three/drei'
 import { useFrame, useThree } from '@react-three/fiber'
-import { XROrigin, useXR, useXRControllerLocomotion } from '@react-three/xr'
+import { XROrigin, useXR, useXRControllerLocomotion, useXRStore } from '@react-three/xr'
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { PointerLockControls } from 'three/examples/jsm/controls/PointerLockControls.js'
-import { COLLIDERS, EYE, EYE_MAX, EYE_MIN, GATE_BLOCKS, HALF_D, HALF_W, ORBIT_VIEW, WAYPOINTS } from '../data'
+import { EYE, EYE_MAX, EYE_MIN, HALF_D, HALF_W, ORBIT_VIEW, WAYPOINTS } from '../data'
 import { useStore } from '../store'
+import { moveXROrigin, resolveCollisions } from './collisions'
 
-const RADIUS = 0.32
 const keys = new Set<string>()
-const WITH_GATES = [...COLLIDERS, ...GATE_BLOCKS]
-const colliders = () => (useStore.getState().gatesClosed ? WITH_GATES : COLLIDERS)
 
 function isTyping(e: KeyboardEvent) {
   const t = e.target as HTMLElement | null
   return !!t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')
-}
-
-export function resolveCollisions(p: THREE.Vector3, feetY: number) {
-  for (let iter = 0; iter < 3; iter++) {
-    for (const b of colliders()) {
-      if (feetY > b.h) continue
-      const cx = Math.max(b.x0, Math.min(p.x, b.x1))
-      const cz = Math.max(b.z0, Math.min(p.z, b.z1))
-      const dx = p.x - cx
-      const dz = p.z - cz
-      const d2 = dx * dx + dz * dz
-      if (d2 >= RADIUS * RADIUS) continue
-      if (d2 > 1e-8) {
-        const d = Math.sqrt(d2)
-        p.x = cx + (dx / d) * RADIUS
-        p.z = cz + (dz / d) * RADIUS
-      } else {
-        const opts = [
-          [p.x - b.x0 + RADIUS, -1, 0],
-          [b.x1 - p.x + RADIUS, 1, 0],
-          [p.z - b.z0 + RADIUS, 0, -1],
-          [b.z1 - p.z + RADIUS, 0, 1],
-        ].sort((a, c) => a[0] - c[0])[0]
-        p.x += opts[1] * opts[0]
-        p.z += opts[2] * opts[0]
-      }
-    }
-  }
-  p.x = Math.max(-60, Math.min(60, p.x))
-  p.z = Math.max(-60, Math.min(60, p.z))
-}
-
-export function isBlocked(x: number, z: number) {
-  return colliders().some((b) => b.h > 1 && x > b.x0 - RADIUS && x < b.x1 + RADIUS && z > b.z0 - RADIUS && z < b.z1 + RADIUS)
 }
 
 function useKeyboard() {
@@ -195,7 +159,7 @@ function WalkControls() {
       eye = Math.max(EYE_MIN, Math.min(EYE_MAX, eye + my * dt * 1.8))
       useStore.setState({ eye })
     }
-    resolveCollisions(next, eye - EYE + 0.05)
+    resolveCollisions(next, eye - EYE + 0.05, s.gatesClosed)
     const moving = vel.current.length()
     bob.current += dt * moving * 2.2
     const bobY = eye <= EYE + 0.01 ? Math.sin(bob.current) * 0.025 * Math.min(1, moving / 3) : 0
@@ -276,13 +240,27 @@ function Orbit() {
 function XRRig() {
   const origin = useRef<THREE.Group>(null)
   const { camera } = useThree()
+  const xr = useXRStore()
+  const head = useMemo(() => new THREE.Vector3(), [])
+  const target = useMemo(() => new THREE.Vector3(), [])
   const start = useMemo(() => {
     const p = useStore.getState().player
     const yaw = Math.atan2(-p.dx, -p.dz)
     const inside = Math.abs(p.x) < 20 && Math.abs(p.z) < 30
     return { pos: (inside ? [p.x, 0, p.z] : [0, 0, WAYPOINTS[1].pos[2]]) as [number, number, number], yaw: inside ? yaw : 0 }
   }, [])
-  useXRControllerLocomotion(origin, { speed: 2.2 }, { type: 'snap', degrees: 45 })
+  useXRControllerLocomotion((velocity, turn, delta, { gl }, frame) => {
+    const rig = origin.current
+    const referenceSpace = gl.xr.getReferenceSpace()
+    const pose = referenceSpace && frame?.getViewerPose(referenceSpace)
+    if (!rig || !pose) return
+    const left = xr.getState().inputSourceStates.find((s) => s.type === 'controller' && s.inputSource.handedness === 'left')
+    const stick = left?.type === 'controller' ? left.gamepad['xr-standard-thumbstick'] : undefined
+    const dt = stick?.xAxis || stick?.yAxis ? Math.min(delta, 0.05) : 0
+    const { x, y, z } = pose.transform.position
+    head.set(x, y, z)
+    moveXROrigin(rig, head, velocity.x * dt, velocity.z * dt, turn, useStore.getState().gatesClosed, target)
+  }, { speed: 2.2 }, { type: 'snap', degrees: 45 })
   useEffect(() => {
     camera.near = 0.05
   }, [camera])
