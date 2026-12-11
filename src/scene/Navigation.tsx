@@ -12,6 +12,7 @@ import { watchKeys } from './keyboard'
 import { LightPanel } from './Panel'
 
 function isTyping(e: KeyboardEvent) {
+  if (useStore.getState().locked) return false
   const t = e.target as HTMLElement | null
   return !!t?.closest('input, textarea, select, button, a[href], [contenteditable="true"]')
 }
