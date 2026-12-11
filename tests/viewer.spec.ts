@@ -120,6 +120,13 @@ test('opens a shared tour stop and provides quick navigation on narrow screens',
       return button.contains(document.elementFromPoint(x + width / 2, y + height / 2))
     }), `touch control ${name} should receive taps`).toBe(true)
   }
+  await page.setViewportSize({ width: 844, height: 200 })
+  expect(await tour.evaluate((card) => card.getBoundingClientRect().top)).toBeGreaterThanOrEqual(0)
+  expect(await tour.evaluate((card) => card.scrollHeight)).toBeGreaterThan(await tour.evaluate((card) => card.clientHeight))
+  await tour.evaluate((card) => { card.scrollTop = card.scrollHeight })
+  expect(await tour.evaluate((card) => card.scrollTop)).toBeGreaterThan(0)
+  await tour.evaluate((card) => { card.scrollTop = 0 })
+  await page.setViewportSize({ width: 390, height: 700 })
   await tour.getByRole('button', { name: 'Foto del lugar' }).press('Enter')
   const gallery = page.getByRole('dialog')
   await expect(gallery.getByRole('button', { name: 'Losa y columnas', exact: true })).toHaveAttribute('aria-current', 'true')
