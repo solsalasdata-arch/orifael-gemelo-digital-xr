@@ -22,6 +22,8 @@ export const WAYPOINTS: Waypoint[] = [
   { id: 4, title: 'Zona de Despacho', subtitle: 'Despacho · patio trasero no techado', pos: [-0.4, EYE, -3.6], look: [1.4, 1.2, -14] },
 ]
 
+export const XR_WAYPOINTS = WAYPOINTS.filter(({ pos }) => pos[1] === EYE)
+
 export const ORBIT_VIEW = { pos: [-26, 58, 58] as V3, target: [0, 0, 5] as V3 }
 export const ORBIT_FOV = 30
 export const WALK_FOV = 70

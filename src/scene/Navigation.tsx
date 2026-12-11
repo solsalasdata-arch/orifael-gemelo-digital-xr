@@ -1,14 +1,15 @@
-import { OrbitControls } from '@react-three/drei'
+import { Billboard, OrbitControls } from '@react-three/drei'
 import { useFrame, useThree } from '@react-three/fiber'
 import { XROrigin, useXR, useXRControllerLocomotion, useXRStore } from '@react-three/xr'
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { PointerLockControls } from 'three/examples/jsm/controls/PointerLockControls.js'
-import { EYE, EYE_MAX, EYE_MIN, HALF_D, HALF_W, ORBIT_VIEW, WAYPOINTS } from '../data'
+import { EYE, EYE_MAX, EYE_MIN, HALF_D, HALF_W, ORBIT_VIEW, WAYPOINTS, XR_WAYPOINTS } from '../data'
 import { useStore } from '../store'
 import { MEDIA_SPLIT_QUERY, useMediaQuery } from '../useMediaQuery'
-import { moveXROrigin, resolveCollisions } from './collisions'
+import { isBlocked, moveXROrigin, resolveCollisions, teleportXROrigin } from './collisions'
 import { watchKeys } from './keyboard'
+import { LightPanel } from './Panel'
 
 function isTyping(e: KeyboardEvent) {
   const t = e.target as HTMLElement | null
@@ -232,15 +233,16 @@ function Orbit() {
 
 function XRRig() {
   const origin = useRef<THREE.Group>(null)
-  const { camera } = useThree()
+  const { camera, gl } = useThree()
   const xr = useXRStore()
   const head = useMemo(() => new THREE.Vector3(), [])
   const target = useMemo(() => new THREE.Vector3(), [])
   const start = useMemo(() => {
     const p = useStore.getState().player
     const yaw = Math.atan2(-p.dx, -p.dz)
-    const inside = Math.abs(p.x) < 20 && Math.abs(p.z) < 30
-    return { pos: (inside ? [p.x, 0, p.z] : [0, 0, WAYPOINTS[1].pos[2]]) as [number, number, number], yaw: inside ? yaw : 0 }
+    const inside = Math.abs(p.x) < 20 && Math.abs(p.z) < 30 && !isBlocked(p.x, p.z, useStore.getState().gatesClosed)
+    const [x, , z] = XR_WAYPOINTS[0].pos
+    return { pos: (inside ? [p.x, 0, p.z] : [x, 0, z]) as [number, number, number], yaw: inside ? yaw : 0 }
   }, [])
   useXRControllerLocomotion((velocity, turn, delta, { gl }, frame) => {
     const rig = origin.current
@@ -257,7 +259,26 @@ function XRRig() {
   useEffect(() => {
     camera.near = 0.05
   }, [camera])
-  return <XROrigin ref={origin} position={start.pos} rotation-y={start.yaw} />
+  return (
+    <>
+      <XROrigin ref={origin} position={start.pos} rotation-y={start.yaw} />
+      {XR_WAYPOINTS.map(({ id, pos: [x, , z], title }) => (
+        <Billboard key={id} position={[x, 1.3, z]}>
+          <group onClick={(event) => {
+            event.stopPropagation()
+            const rig = origin.current
+            const space = gl.xr.getReferenceSpace()
+            const pose = space && gl.xr.getFrame()?.getViewerPose(space)
+            if (!rig || !pose) return
+            const p = pose.transform.position
+            teleportXROrigin(rig, head.set(p.x, p.y, p.z), x, z, useStore.getState().gatesClosed)
+          }}>
+            <LightPanel id={`xr-waypoint-${id}`} lines={[title, 'Gatillo · teletransporte']} style="zone" position={[0, 0, 0]} size={[1.25, 0.33]} frame={false} res={[768, 200]} />
+          </group>
+        </Billboard>
+      ))}
+    </>
+  )
 }
 
 function XRStateSync() {
