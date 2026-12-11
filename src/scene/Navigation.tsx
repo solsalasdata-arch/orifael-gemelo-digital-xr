@@ -13,7 +13,7 @@ import { LightPanel } from './Panel'
 
 function isTyping(e: KeyboardEvent) {
   const t = e.target as HTMLElement | null
-  return !!t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')
+  return !!t?.closest('input, textarea, select, button, a[href], [contenteditable="true"]')
 }
 
 function useKeyboard(modal: boolean) {
@@ -178,6 +178,7 @@ const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 
 
 function CameraRig() {
   const { camera } = useThree()
+  const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
   const st = useRef<{ id: number; from: THREE.Vector3; to: THREE.Vector3; qa: THREE.Quaternion; qb: THREE.Quaternion; t: number; dur: number; arc: number } | null>(null)
   useFrame((_, dt) => {
     const f = useStore.getState().flight
@@ -203,7 +204,7 @@ function CameraRig() {
       }
     }
     const r = st.current
-    r.t = Math.min(1, r.t + Math.min(dt, 0.12) / r.dur)
+    r.t = reduceMotion ? 1 : Math.min(1, r.t + Math.min(dt, 0.12) / r.dur)
     const e = ease(r.t)
     camera.position.lerpVectors(r.from, r.to, e)
     camera.position.y += Math.sin(Math.PI * e) * r.arc

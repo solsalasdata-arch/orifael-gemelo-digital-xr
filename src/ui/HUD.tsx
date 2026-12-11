@@ -489,7 +489,32 @@ function Welcome() {
   )
 }
 
+function QuickViews() {
+  return (
+    <label className="glass pointer-events-auto mt-1 flex items-center gap-2 rounded px-2 text-[12px] text-mint md:hidden">
+      Ir a
+      <select
+        aria-label="Cambiar vista 3D"
+        className="min-h-9 max-w-48 bg-[#090D16] text-slate-100"
+        value=""
+        onChange={(e) => {
+          const view = e.currentTarget.value
+          const scene = useStore.getState()
+          scene.set({ hotspot: null })
+          if (view === 'orbit') scene.goMode('orbit')
+          else scene.goWaypoint(Number(view))
+        }}
+      >
+        <option value="" disabled>Elegí un destino</option>
+        {WAYPOINTS.map(({ id, title }) => <option key={id} value={id}>{title}</option>)}
+        <option value="orbit">Vista orbital</option>
+      </select>
+    </label>
+  )
+}
+
 export function HUD({ onBack, firstFrameMs, tourStop }: { onBack?: () => void; firstFrameMs?: number; tourStop?: TourStop }) {
+  const started = useStore((s) => s.started)
   const hudOpen = useStore((s) => s.hudOpen)
   const mode = useStore((s) => s.mode)
   const flight = useStore((s) => s.flight)
@@ -526,6 +551,7 @@ export function HUD({ onBack, firstFrameMs, tourStop }: { onBack?: () => void; f
                 </button>
               )}
             </div>
+            {started && !hudOpen && !tourStop && <QuickViews />}
             {hudOpen && <Panel firstFrameMs={firstFrameMs} />}
           </div>
           <div className="absolute top-3 right-3 hidden sm:block">
