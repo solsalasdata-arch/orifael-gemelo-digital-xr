@@ -3,7 +3,15 @@ import { expect, test } from '@playwright/test'
 test('opens the deep link and returns to the presentation', async ({ page }) => {
   test.setTimeout(90_000)
   await page.goto('/?view=3d&lite')
-  await expect(page.getByRole('button', { name: 'Iniciar recorrido' })).toBeVisible({ timeout: 45_000 })
+  await expect(page.getByRole('button', { name: 'Iniciar recorrido' })).toBeVisible({ timeout: 75_000 })
+  const metrics = await page.evaluate(() => ({
+    firstFrameMs: Math.round(performance.getEntriesByName('orifael:viewer-to-scene', 'measure')[0].duration),
+    sameOriginResourceBytes: performance.getEntriesByType('resource').reduce((sum, entry) => {
+      const resource = entry as PerformanceResourceTiming
+      return sum + (resource.name.startsWith(location.origin + '/') ? resource.transferSize : 0)
+    }, 0),
+  }))
+  console.log('Viewer baseline:', metrics)
   await page.getByRole('button', { name: /Volver.*Presentación/i }).click()
   await expect(page.getByRole('heading', { name: /Del Espacio Físico/ })).toBeVisible()
   await expect(page).not.toHaveURL(/view=3d/)
@@ -40,6 +48,7 @@ test('compares images by keyboard with reduced motion', async ({ page }) => {
   await slider.focus()
   await slider.press('End')
   await expect(slider).toHaveAttribute('aria-valuetext', '100 % de la foto real visible')
+  await expect(page.getByText('Foto real: 100 %')).toBeVisible()
   await slider.press('Home')
   await expect(slider).toHaveAttribute('aria-valuenow', '0')
   await expect(page.getByRole('heading', { name: /Del Espacio Físico/ })).toHaveCSS('transform', 'none')

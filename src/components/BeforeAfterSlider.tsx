@@ -68,6 +68,9 @@ export function BeforeAfterSlider({ before, after, beforeLabel, afterLabel, alt 
       <span className="pointer-events-none absolute top-2.5 right-2.5 rounded bg-[#6EE7B7] px-1.5 py-0.5 font-mono text-[8px] tracking-[0.12em] sm:top-4 sm:right-4 sm:px-2.5 sm:py-1 sm:text-[10px] sm:tracking-[0.2em] text-[#090D16]">
         {afterLabel}
       </span>
+      <span aria-hidden="true" className="pointer-events-none absolute bottom-2.5 left-2.5 z-10 rounded bg-[#090D16]/80 px-2 py-1 font-mono text-[10px] text-white">
+        Foto real: {Math.round(pos)} %
+      </span>
       <div className="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-white/90 shadow-[0_0_12px_rgba(0,0,0,0.5)]" style={{ left: `${pos}%` }}>
         <div className="absolute top-1/2 left-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/80 bg-[#090D16]/80 font-mono text-[13px] text-white backdrop-blur">
           ◂▸
