@@ -24,7 +24,7 @@ export function GuidedTour({ initialStop }: { initialStop: TourStop }) {
     setCopied(false)
   }
   const url = tourURL(new URL(window.location.href), stop.id).href
-  const button = 'rounded border border-white/25 px-2 py-1.5 hover:border-mint disabled:opacity-40'
+  const button = 'rounded border border-white/25 px-2 py-1.5 transition-colors enabled:hover:border-mint enabled:active:bg-mint/15 disabled:opacity-40'
 
   if (inXR) return null
 
@@ -32,8 +32,8 @@ export function GuidedTour({ initialStop }: { initialStop: TourStop }) {
     <aside aria-label="Visita guiada" className="glass pointer-events-auto mt-auto min-h-0 w-80 max-w-full max-h-full overflow-y-auto rounded p-3 text-[12px]">
       <div aria-live="polite">
         <p className="font-mono text-mint">Visita guiada · {index + 1} / {TOUR_STOPS.length}</p>
-        <h2 className="mt-1 text-base font-bold text-white">{stop.title}</h2>
-        <p className="mt-1 text-slate-200">{stop.text}</p>
+        <h2 className="mt-1 text-base font-bold text-balance text-white">{stop.title}</h2>
+        <p className="mt-1 text-pretty text-slate-200">{stop.text}</p>
       </div>
       <div className="mt-2 flex flex-wrap gap-2">
         <button className={button} disabled={index === 0} onClick={() => move(index - 1)}>Anterior</button>

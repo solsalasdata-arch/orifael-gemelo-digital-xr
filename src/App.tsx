@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useState } from 'react'
+import { lazy, Suspense, useCallback, useLayoutEffect, useRef, useState, type MouseEvent } from 'react'
 import { LandingPage } from './components/LandingPage'
 import { readTourStop, tourURL, type TourStop } from './tour'
 
@@ -24,6 +24,7 @@ function setViewParam(view: View, stop?: TourStop) {
 export default function App() {
   const [view, setView] = useState<View>(initialView)
   const [tourStop, setTourStop] = useState(() => readTourStop(window.location.search))
+  const opener = useRef<string | null>(null)
   const go = useCallback((v: View, stop?: TourStop) => {
     if (v === 'viewer') performance.mark('orifael:viewer-requested')
     setViewParam(v, stop)
@@ -31,19 +32,30 @@ export default function App() {
     setView(v)
   }, [])
 
-  if (view === 'landing') return <LandingPage onEnter={() => go('viewer')} onTour={() => go('viewer', 'acceso')} />
+  useLayoutEffect(() => {
+    if (view !== 'landing' || !opener.current) return
+    document.getElementById(opener.current)?.focus()
+    opener.current = null
+  }, [view])
+
+  const enter = (event: MouseEvent<HTMLButtonElement>, stop?: TourStop) => {
+    opener.current = event.currentTarget.id
+    go('viewer', stop)
+  }
+
+  if (view === 'landing') return <LandingPage onEnter={enter} onTour={(event) => enter(event, 'acceso')} />
 
   return (
-    <div className="relative h-full w-full">
+    <main aria-label="Gemelo digital 3D" className="relative h-full w-full">
       <Suspense
         fallback={
-          <div className="flex h-full items-center justify-center bg-[#090D16] font-mono text-sm tracking-widest text-[#6EE7B7]">
+          <div role="status" className="flex h-full items-center justify-center bg-[#090D16] font-mono text-sm tracking-widest text-[#6EE7B7]">
             CARGANDO GEMELO DIGITAL…
           </div>
         }
       >
         <Viewer3D onBack={() => go('landing')} tourStop={tourStop} />
       </Suspense>
-    </div>
+    </main>
   )
 }

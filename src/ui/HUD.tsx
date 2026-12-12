@@ -26,6 +26,7 @@ function Toggle({ on, onClick, label, hint, accent = 'mint' }: { on: boolean; on
   const color = accent === 'bim' ? 'bg-bim' : 'bg-mint'
   return (
     <button
+      aria-pressed={on}
       onClick={onClick}
       className={`flex w-full items-center justify-between rounded-[4px] border px-3 py-2 text-left transition ${on ? (accent === 'bim' ? 'border-bim/60 bg-bim/10' : 'border-mint/50 bg-mint/10') : 'border-white/10 bg-white/[0.03] hover:bg-white/[0.07]'}`}
     >
@@ -154,6 +155,7 @@ function Panel({ firstFrameMs }: { firstFrameMs?: number }) {
           ] as const).map(([m, l, sub]) => (
             <button
               key={m}
+              aria-pressed={target === m}
               onClick={() => st().goMode(m)}
               className={`rounded-[3px] px-2 py-2 text-left transition ${target === m ? 'bg-mint text-[#0d1a14] shadow' : 'text-slate-200 hover:bg-white/10'}`}
             >
@@ -189,7 +191,7 @@ function Panel({ firstFrameMs }: { firstFrameMs?: number }) {
 
       <Section title="Inspección estructural">
         <div className="grid gap-1.5">
-          <Toggle on={cad} onClick={() => st().set({ cadLabels: !cad })} label={cad ? 'Ocultar Etiquetas CAD' : 'Mostrar Etiquetas CAD'} hint="Rótulos A·B·C·D y cotas · ocultas por defecto" accent="bim" />
+          <Toggle on={cad} onClick={() => st().set({ cadLabels: !cad })} label="Etiquetas CAD" hint="Rótulos A·B·C·D y cotas · ocultas por defecto" accent="bim" />
           <Toggle on={bim} onClick={() => st().set({ bim: !bim })} label="Vista Estructural / Rayos X (BIM Wireframe)" hint="Muros, columnas, vigas y losa en cian" accent="bim" />
           <Toggle on={cutRoof} onClick={() => st().set({ cutRoof: !cutRoof })} label="Corte de cubierta" hint="Oculta la losa para ver el interior desde arriba" />
           <Toggle on={gatesClosed} onClick={() => st().set({ gatesClosed: !gatesClosed })} label="Portones cerrados (como Street View)" hint="Apagado: abiertos en horario de atención" />
@@ -387,10 +389,10 @@ function VRButton() {
   }
   return (
     <div className="pointer-events-auto flex flex-col items-end gap-2">
-      {msg && <div className="glass max-w-[260px] rounded-[4px] px-3 py-2 text-[12px] text-slate-200">{msg}</div>}
+      <div role="status" className="empty:absolute">{msg && <p className="glass max-w-[260px] rounded-[4px] px-3 py-2 text-[12px] text-slate-200">{msg}</p>}</div>
       <button
         onClick={click}
-        className="group flex items-center gap-2.5 rounded-[4px] border border-mint/50 bg-gradient-to-br from-bordo to-[#3a0f20] px-4 py-3 font-bold text-white shadow-xl shadow-black/40 transition hover:scale-[1.03] hover:border-mint"
+        className="group flex items-center gap-2.5 rounded-[4px] border border-mint/50 bg-gradient-to-br from-bordo to-[#3a0f20] px-4 py-3 font-bold text-white shadow-xl shadow-black/40 transition-colors hover:border-mint active:border-white"
       >
         <svg viewBox="0 0 24 24" className="h-6 w-6 text-mint" fill="currentColor">
           <path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-4.2l-1.6-2.4a1.4 1.4 0 0 0-2.4 0L9.2 17H5a2 2 0 0 1-2-2V7Zm5 5.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm8 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z" />
@@ -531,12 +533,13 @@ export function HUD({ onBack, firstFrameMs, tourStop }: { onBack?: () => void; f
     return () => mq.removeEventListener('change', f)
   }, [])
   return (
-    <div className="pointer-events-none absolute inset-0 z-10 text-slate-100">
+    <div className="viewer-hud pointer-events-none absolute inset-0 z-10 text-slate-100">
       {!inXR && (
         <>
           <div className="absolute top-3 bottom-3 left-3 flex min-h-0 flex-col items-start gap-2">
             <div className="flex gap-2">
               <button
+                aria-expanded={hudOpen}
                 onClick={() => useStore.getState().toggleHud()}
                 className="glass pointer-events-auto rounded-[4px] px-3 py-1.5 text-[12px] font-semibold text-mint hover:text-white"
               >

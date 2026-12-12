@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type MouseEventHandler, type ReactNode } from 'react'
 import { BeforeAfterSlider } from './BeforeAfterSlider'
 import { MEDIA, PHOTO_KEYS } from '../media'
 import { BEV_PALLETS, D, SITE_DIMENSIONS, W } from '../siteModel'
@@ -11,7 +11,7 @@ const BORDO = '#881337'
 const SERIF = { fontFamily: '"Fraunces", Georgia, "Times New Roman", serif' }
 const asset = (f: string) => `${import.meta.env.BASE_URL}${f}`
 const img = (f: string) => asset(`textures/${f}`)
-const EASE = 'cubic-bezier(.16,1,.3,1)'
+const MOTION = { ease: 'cubic-bezier(.16,1,.3,1)', reveal: 420, image: 560, stagger: 65 } as const
 const LINKEDIN = 'https://www.linkedin.com/in/sol-salas-ds'
 const GITHUB = 'https://github.com/solsalasdata-arch'
 
@@ -101,8 +101,7 @@ function Reveal({ children, delay = 0, kind = 'up', className = '' }: { children
       className={className}
       style={{
         ...(seen ? { opacity: 1, transform: 'none', clipPath: 'inset(0 0 0 0)' } : hidden[kind]),
-        transition: reduce ? 'none' : `opacity 1s ${EASE} ${delay}ms, transform 1.2s ${EASE} ${delay}ms, clip-path 1.3s ${EASE} ${delay}ms`,
-        willChange: 'opacity, transform',
+        transition: reduce ? 'none' : `opacity ${MOTION.reveal}ms ${MOTION.ease} ${delay}ms, transform ${MOTION.image}ms ${MOTION.ease} ${delay}ms, clip-path ${MOTION.image}ms ${MOTION.ease} ${delay}ms`,
       }}
     >
       {children}
@@ -167,7 +166,7 @@ function SectionHead({ n, eyebrow, title, dark = true, className = '' }: { n: st
   )
 }
 
-export function LandingPage({ onEnter, onTour }: { onEnter: () => void; onTour: () => void }) {
+export function LandingPage({ onEnter, onTour }: { onEnter: MouseEventHandler<HTMLButtonElement>; onTour: MouseEventHandler<HTMLButtonElement> }) {
   const scroller = useRef<HTMLDivElement>(null)
   const reduce = useMediaQuery(REDUCED_MOTION)
   const behavior = reduce ? 'instant' : 'smooth'
@@ -179,29 +178,30 @@ export function LandingPage({ onEnter, onTour }: { onEnter: () => void; onTour: 
   }, [])
   const heroStep = (i: number): CSSProperties => reduce ? {} : ({
     opacity: heroIn ? 1 : 0,
-    transform: heroIn ? 'none' : 'translateY(28px)',
-    transition: `opacity 1.1s ${EASE} ${120 + i * 120}ms, transform 1.3s ${EASE} ${120 + i * 120}ms`,
+    transform: heroIn ? 'none' : 'translateY(12px)',
+    transition: `opacity ${MOTION.reveal}ms ${MOTION.ease} ${i * MOTION.stagger}ms, transform ${MOTION.reveal}ms ${MOTION.ease} ${i * MOTION.stagger}ms`,
   })
 
   return (
     <div ref={scroller} className="landing h-full w-full overflow-x-hidden overflow-y-auto" style={{ background: INK, color: STONE }}>
       <nav className="sticky top-0 z-50 border-b border-white/10 backdrop-blur-md" style={{ background: 'rgba(9,13,22,0.82)' }}>
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3.5 md:px-8">
+        <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-2 px-3 py-3.5 sm:px-5 lg:flex lg:justify-between lg:px-8">
           <button
             onClick={() => scroller.current?.scrollTo({ top: 0, behavior })}
-            className="font-mono text-[10px] font-medium tracking-[0.14em] whitespace-nowrap text-white sm:text-[12px] sm:tracking-[0.18em]"
+            className="justify-self-start text-left font-mono text-[10px] font-medium tracking-[0.14em] text-white sm:text-[12px] sm:tracking-[0.18em] lg:whitespace-nowrap"
           >
             ORIFAEL <span style={{ color: MINT }}>·</span> DIGITAL TWIN XR
           </button>
-          <div className="hidden items-center gap-7 text-[13px] text-slate-300 md:flex">
+          <div className="order-last col-span-2 hidden w-full items-center justify-between gap-3 text-[13px] text-slate-300 md:flex lg:order-none lg:w-auto lg:gap-7">
             {NAV.map(([id, l], i) => (
-              <button key={id} onClick={() => goTo(id)} className="transition hover:text-white">
-                <span className="mr-1.5 font-mono text-[10px] text-slate-500">0{i + 1}</span>
+              <button key={id} onClick={() => goTo(id)} className="whitespace-nowrap transition hover:text-white">
+                <span className="mr-1.5 font-mono text-[10px] text-slate-400">0{i + 1}</span>
                 {l}
               </button>
             ))}
           </div>
           <button
+            id="open-3d-nav"
             onClick={onEnter}
             className="shrink-0 rounded-full px-3 py-2 text-[12px] font-semibold whitespace-nowrap transition hover:brightness-110 sm:px-4 sm:text-[13px]"
             style={{ background: MINT, color: INK }}
@@ -211,6 +211,7 @@ export function LandingPage({ onEnter, onTour }: { onEnter: () => void; onTour: 
         </div>
       </nav>
 
+      <main>
       <header className="relative overflow-hidden">
         <div
           className="pointer-events-none absolute inset-0 opacity-[0.07]"
@@ -229,10 +230,10 @@ export function LandingPage({ onEnter, onTour }: { onEnter: () => void; onTour: 
               inspección visual de la estructura, exploración de la distribución y visualización en realidad virtual.
             </p>
             <div className="mt-11 flex flex-wrap gap-3" style={heroStep(3)}>
-              <button onClick={onEnter} className="rounded-full px-6 py-3.5 text-[15px] font-semibold transition hover:brightness-110" style={{ background: MINT, color: INK }}>
+              <button id="open-3d-hero" onClick={onEnter} className="rounded-full px-6 py-3.5 text-[15px] font-semibold transition hover:brightness-110" style={{ background: MINT, color: INK }}>
                 Iniciar Recorrido Virtual 3D
               </button>
-              <button onClick={onTour} className="rounded-full border border-mint/60 px-6 py-3.5 text-[15px] font-semibold text-mint transition hover:border-mint">
+              <button id="open-guided-tour" onClick={onTour} className="rounded-full border border-mint/60 px-6 py-3.5 text-[15px] font-semibold text-mint transition hover:border-mint">
                 Hacer visita guiada
               </button>
               <button onClick={() => goTo('proyecto')} className="rounded-full border border-white/25 px-6 py-3.5 text-[15px] font-semibold text-white transition hover:border-white/60">
@@ -247,7 +248,7 @@ export function LandingPage({ onEnter, onTour }: { onEnter: () => void; onTour: 
                 src={img('gal_10.jpg')}
                 alt="Nave del depósito de Distribuidora Orifael"
                 className="h-full w-full object-cover"
-                style={reduce ? undefined : { transform: heroIn ? 'scale(1)' : 'scale(1.08)', transition: `transform 2.4s ${EASE}` }}
+                style={reduce ? undefined : { transform: heroIn ? 'scale(1)' : 'scale(1.025)', transition: `transform ${MOTION.image}ms ${MOTION.ease}` }}
               />
               <span className="absolute top-3 left-3 rounded px-2 py-1 font-mono text-[10px] tracking-widest text-white" style={{ background: BORDO }}>
                 RELEVAMIENTO REAL
@@ -374,7 +375,7 @@ export function LandingPage({ onEnter, onTour }: { onEnter: () => void; onTour: 
         <div className="mx-auto max-w-7xl px-5 py-24 md:px-8 lg:py-36">
           <SectionHead n="04" eyebrow="Recorrido interactivo & autoría" title="Caminá la distribuidora antes de pisarla." />
           <Reveal delay={120} className="mt-12">
-            <button onClick={onEnter} className="rounded-full px-8 py-4 text-[16px] font-semibold transition hover:brightness-110" style={{ background: MINT, color: INK }}>
+            <button id="open-3d-footer" onClick={onEnter} className="rounded-full px-8 py-4 text-[16px] font-semibold transition hover:brightness-110" style={{ background: MINT, color: INK }}>
               Entrar al Gemelo Digital 3D / VR
             </button>
           </Reveal>
@@ -436,10 +437,11 @@ export function LandingPage({ onEnter, onTour }: { onEnter: () => void; onTour: 
             </Reveal>
           </div>
         </div>
-        <footer className="border-t border-white/10 px-5 py-6 text-center font-mono text-[11px] tracking-wide text-slate-500">
-          ORIFAEL · DIGITAL TWIN XR — Gdor. Tello 437, San Salvador de Jujuy
-        </footer>
       </section>
+      </main>
+      <footer className="border-t border-white/10 px-5 py-6 text-center font-mono text-[11px] tracking-wide text-slate-400">
+        ORIFAEL · DIGITAL TWIN XR — Gdor. Tello 437, San Salvador de Jujuy
+      </footer>
     </div>
   )
 }
