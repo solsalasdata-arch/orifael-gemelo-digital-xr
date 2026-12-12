@@ -8,7 +8,8 @@ import {
 import { bimRoofMat, bimSolidMat, bimWallMat, columnMat, concreteBeamMat, darkSteelMat, plasterMat, roofMat, rubberMat, shutterMat, wallMat } from '../materials'
 import { useStore } from '../store'
 import { asphaltTex, concreteNormalTex, concreteTex, glassBlockTex, repeated, rng, rustTex, sidewalkTex, stoneTex } from '../textures'
-import { InstancedBoxes, boxAt } from './Instanced'
+import { InstancedBoxes } from './Instanced'
+import { boxAt } from './instanceTransforms'
 import { PhotoCrop } from './PhotoCrop'
 
 type M = THREE.Material | THREE.Material[]

@@ -6,6 +6,7 @@ import { MEDIA, PHOTOS, PHOTO_KEYS, VIDEO, ZONES, ZONE_HOTSPOT, mediaIndex, thum
 import { isBlocked } from '../scene/collisions'
 import { useStore } from '../store'
 import type { TourStop } from '../tour'
+import { useMediaQuery } from '../useMediaQuery'
 import { xrStore } from '../xr'
 import { GuidedTour } from './GuidedTour'
 import { Viewer } from './Viewer'
@@ -364,11 +365,8 @@ function VRButton() {
   const [msg, setMsg] = useState<string | null>(null)
   useEffect(() => {
     const xr = (navigator as Navigator & { xr?: { isSessionSupported: (m: string) => Promise<boolean> } }).xr
-    if (!xr) {
-      setSupported(import.meta.env.DEV)
-      return
-    }
-    xr.isSessionSupported('immersive-vr').then(setSupported).catch(() => setSupported(false))
+    const support = xr?.isSessionSupported('immersive-vr') ?? Promise.resolve(import.meta.env.DEV)
+    support.then(setSupported).catch(() => setSupported(false))
   }, [])
   const click = async () => {
     if (inXR) {
@@ -524,14 +522,7 @@ export function HUD({ onBack, firstFrameMs, tourStop }: { onBack?: () => void; f
   const aim = useStore((s) => s.aimHotspot)
   const inXR = useStore((s) => s.inXR)
   const walking = mode === 'walk' && !flight
-  const [coarse, setCoarse] = useState(false)
-  useEffect(() => {
-    const mq = window.matchMedia('(pointer: coarse)')
-    setCoarse(mq.matches)
-    const f = (e: MediaQueryListEvent) => setCoarse(e.matches)
-    mq.addEventListener('change', f)
-    return () => mq.removeEventListener('change', f)
-  }, [])
+  const coarse = useMediaQuery('(pointer: coarse)')
   return (
     <div className="viewer-hud pointer-events-none absolute inset-0 z-10 text-slate-100">
       {!inXR && (
