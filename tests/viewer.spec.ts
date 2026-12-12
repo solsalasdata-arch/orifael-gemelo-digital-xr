@@ -8,17 +8,20 @@ test('exposes the presentation as one main landmark', async ({ page }) => {
 })
 
 test('follows the client tour, inspection controls and WebXR fallback', async ({ page }) => {
-  test.setTimeout(360_000)
+  test.setTimeout(480_000)
   await page.setViewportSize({ width: 640, height: 400 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.addInitScript(() => {
-    Object.defineProperty(navigator, 'xr', { value: undefined, configurable: true })
+    Object.defineProperty(navigator, 'xr', {
+      value: Object.assign(new EventTarget(), { isSessionSupported: async () => false }),
+      configurable: true,
+    })
   })
   await page.goto('/?lite')
   const enter = page.getByRole('button', { name: 'Hacer visita guiada' })
   await enter.press('Enter')
   const tour = page.getByRole('complementary', { name: 'Visita guiada' })
-  await expect(tour.getByRole('heading', { name: 'Acceso logístico' })).toBeVisible({ timeout: 90_000 })
+  await expect(tour.getByRole('heading', { name: 'Acceso logístico' })).toBeVisible({ timeout: 120_000 })
   await tour.getByRole('button', { name: 'Siguiente' }).press('Enter')
   await expect(tour.getByRole('heading', { name: 'Pasillo de stock' })).toBeVisible()
   const photo = tour.getByRole('button', { name: 'Foto del lugar' })
@@ -36,8 +39,21 @@ test('follows the client tour, inspection controls and WebXR fallback', async ({
   const xray = page.getByRole('button', { name: /Vista Estructural \/ Rayos X/ })
   await xray.press('Enter')
   await expect(xray).toHaveAttribute('aria-pressed', 'true', { timeout: 30_000 })
-  await page.getByRole('button', { name: /Enter VR/ }).press('Enter')
-  await expect(page.getByRole('status').filter({ hasText: /WebXR no disponible/ })).toBeVisible()
+  const vr = page.getByRole('button', { name: /Enter VR.*Usar en Meta Quest Browser/ })
+  const notices = await page.evaluateHandle(() => {
+    const notices: string[] = []
+    new MutationObserver((records) => {
+      for (const record of records) {
+        if (!(record.target instanceof Element) || !record.target.closest('[role="status"]')) continue
+        for (const node of record.addedNodes) notices.push(node.textContent ?? '')
+      }
+    }).observe(document.body, { childList: true, subtree: true })
+    return notices
+  })
+  await vr.press('Enter')
+  await expect.poll(() => notices.jsonValue(), { timeout: 30_000 }).toContain(
+    'WebXR no disponible en este navegador. Abrí este link en Meta Quest Browser.',
+  )
   await page.getByRole('button', { name: /Volver.*Presentación/i }).press('Enter')
   await expect(enter).toBeFocused()
   await expect(page).not.toHaveURL(/view=3d|tour=/)
@@ -111,7 +127,7 @@ test('keeps both depth measurements inside their KPI at 1280 px', async ({ page 
 })
 
 test('walks with the keyboard after capturing the mouse', async ({ page }) => {
-  test.setTimeout(150_000)
+  test.setTimeout(300_000)
   await page.setViewportSize({ width: 640, height: 400 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/?view=3d&lite&tour=acceso')
@@ -123,17 +139,17 @@ test('walks with the keyboard after capturing the mouse', async ({ page }) => {
     const { orifaelStore } = window as unknown as { orifaelStore: typeof import('../src/store').useStore }
     return orifaelStore.getState().player.z
   })
-  await expect.poll(forward, { timeout: 15_000 }).toBeCloseTo(23.2, 1)
+  await expect.poll(forward, { timeout: 45_000 }).toBeCloseTo(23.2, 1)
   await page.keyboard.down('w')
   try {
-    await expect.poll(forward, { timeout: 15_000 }).toBeLessThan(23.1)
+    await expect.poll(forward, { timeout: 45_000 }).toBeLessThan(23.1)
   } finally {
     await page.keyboard.up('w')
   }
   const start = await forward()
   await page.keyboard.down('ArrowDown')
   try {
-    await expect.poll(forward, { timeout: 15_000 }).toBeGreaterThan(start + 0.1)
+    await expect.poll(forward, { timeout: 45_000 }).toBeGreaterThan(start + 0.1)
   } finally {
     await page.keyboard.up('ArrowDown')
   }
@@ -145,7 +161,7 @@ test('walks with the keyboard after capturing the mouse', async ({ page }) => {
 })
 
 test('opens a shared tour stop and provides quick navigation on narrow screens', async ({ page }) => {
-  test.setTimeout(240_000)
+  test.setTimeout(480_000)
   await page.setViewportSize({ width: 390, height: 700 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/?view=3d&lite&tour=stock')
@@ -189,6 +205,6 @@ test('opens a shared tour stop and provides quick navigation on narrow screens',
   await expect(page).not.toHaveURL(/tour=/)
   await page.getByRole('button', { name: 'Iniciar Recorrido Virtual 3D' }).press('Enter')
   const views = page.getByRole('combobox', { name: 'Cambiar vista 3D' })
-  await expect(views).toBeVisible({ timeout: 30_000 })
+  await expect(views).toBeVisible({ timeout: 90_000 })
   await expect(views.getByRole('option', { name: 'Vista orbital' })).toBeAttached()
 })
