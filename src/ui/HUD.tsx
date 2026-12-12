@@ -191,7 +191,7 @@ function Panel({ firstFrameMs }: { firstFrameMs?: number }) {
 
       <Section title="Inspección estructural">
         <div className="grid gap-1.5">
-          <Toggle on={cad} onClick={() => st().set({ cadLabels: !cad })} label={cad ? 'Ocultar Etiquetas CAD' : 'Mostrar Etiquetas CAD'} hint="Rótulos A·B·C·D y cotas · ocultas por defecto" accent="bim" />
+          <Toggle on={cad} onClick={() => st().set({ cadLabels: !cad })} label="Etiquetas CAD" hint="Rótulos A·B·C·D y cotas · ocultas por defecto" accent="bim" />
           <Toggle on={bim} onClick={() => st().set({ bim: !bim })} label="Vista Estructural / Rayos X (BIM Wireframe)" hint="Muros, columnas, vigas y losa en cian" accent="bim" />
           <Toggle on={cutRoof} onClick={() => st().set({ cutRoof: !cutRoof })} label="Corte de cubierta" hint="Oculta la losa para ver el interior desde arriba" />
           <Toggle on={gatesClosed} onClick={() => st().set({ gatesClosed: !gatesClosed })} label="Portones cerrados (como Street View)" hint="Apagado: abiertos en horario de atención" />
