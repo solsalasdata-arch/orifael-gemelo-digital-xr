@@ -42,6 +42,18 @@ body {
 
 .no-select { user-select: none; -webkit-user-select: none; touch-action: none; }
 
+.landing button:focus-visible,
+.viewer-hud :is(button, select, input):focus-visible {
+  outline: 2px solid var(--color-mint);
+  outline-offset: 3px;
+}
+
+.landing :is(#proyecto, #capacidades) button:focus-visible {
+  outline-color: var(--color-bordo);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .landing * { animation: none; transition: none; }
+  .landing *,
+  .viewer-hud *,
+  .hotspot-ring { animation: none; transition: none; }
 }
