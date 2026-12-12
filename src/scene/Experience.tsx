@@ -2,12 +2,12 @@ import { ContactShadows, Environment } from '@react-three/drei'
 import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
-import { IN_X, IN_Z, ORBIT_FOV, ORBIT_VIEW, SIDEWALK, SUN_DIR, WALK_FOV } from '../data'
+import { IN_X, IN_Z, ORBIT_FOV, ORBIT_VIEW, SIDEWALK, SUN_DIR, WALK_FOV, WAYPOINTS } from '../data'
 import { useStore } from '../store'
 import { Shell } from './Shell'
 import { Dimensions } from './Dimensions'
 import { Hotspots } from './Hotspots'
-import { INITIAL_CAMERA, Navigation } from './Navigation'
+import { Navigation } from './Navigation'
 import { RealSite } from './RealSite'
 import { EffectComposer, HueSaturation, N8AO, SMAA, ToneMapping } from '@react-three/postprocessing'
 import { ToneMappingMode } from 'postprocessing'
@@ -15,6 +15,7 @@ import { ToneMappingMode } from 'postprocessing'
 const CLAY = new THREE.MeshStandardMaterial({ color: '#9f9c96', roughness: 0.9, metalness: 0 })
 const CLAY_DARK = new THREE.MeshStandardMaterial({ color: '#6f7271', roughness: 0.7, metalness: 0.1 })
 const CLAY_GLASS = new THREE.MeshStandardMaterial({ color: '#cfd8de', roughness: 0.2, transparent: true, opacity: 0.35 })
+const INITIAL_CAMERA = { pos: [-10, 9, 46] as [number, number, number], look: WAYPOINTS[0].look }
 
 function ClayMode() {
   const clay = useStore((s) => s.clay)

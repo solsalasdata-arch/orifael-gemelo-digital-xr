@@ -4,7 +4,7 @@ import { XROrigin, useXR, useXRControllerLocomotion, useXRStore } from '@react-t
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { PointerLockControls } from 'three/examples/jsm/controls/PointerLockControls.js'
-import { EYE, EYE_MAX, EYE_MIN, HALF_D, HALF_W, ORBIT_VIEW, WAYPOINTS, XR_WAYPOINTS } from '../data'
+import { EYE, EYE_MAX, EYE_MIN, HALF_D, HALF_W, ORBIT_VIEW, XR_WAYPOINTS } from '../data'
 import { useStore } from '../store'
 import { MEDIA_SPLIT_QUERY, useMediaQuery } from '../useMediaQuery'
 import { isBlocked, moveXROrigin, resolveCollisions, teleportXROrigin } from './collisions'
@@ -165,9 +165,7 @@ function WalkControls({ keys, modal }: { keys: ReadonlySet<string>; modal: boole
     const moving = vel.current.length()
     bob.current += dt * moving * 2.2
     const bobY = eye <= EYE + 0.01 ? Math.sin(bob.current) * 0.025 * Math.min(1, moving / 3) : 0
-    p.x = next.x
-    p.z = next.z
-    p.y = THREE.MathUtils.damp(p.y, eye + bobY, 10, dt)
+    p.set(next.x, THREE.MathUtils.damp(p.y, eye + bobY, 10, dt), next.z)
 
     aimT.current += dt
     if (s.locked && aimT.current > 0.12) {
@@ -215,7 +213,7 @@ function CameraRig() {
     r.t = reduceMotion ? 1 : Math.min(1, r.t + Math.min(dt, 0.12) / r.dur)
     const e = ease(r.t)
     camera.position.lerpVectors(r.from, r.to, e)
-    camera.position.y += Math.sin(Math.PI * e) * r.arc
+    camera.position.setY(camera.position.y + Math.sin(Math.PI * e) * r.arc)
     camera.quaternion.slerpQuaternions(r.qa, r.qb, e)
     if (r.t >= 1) {
       useStore.setState({ flight: null, mode: f.toMode, eye: f.toMode === 'walk' ? f.eye : useStore.getState().eye })
@@ -354,5 +352,3 @@ export function Navigation() {
     </>
   )
 }
-
-export const INITIAL_CAMERA = { pos: [-10, 9, 46] as [number, number, number], look: WAYPOINTS[0].look }
