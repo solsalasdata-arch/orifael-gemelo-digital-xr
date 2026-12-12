@@ -46,10 +46,12 @@ function WalkControls({ keys, modal }: { keys: ReadonlySet<string>; modal: boole
   const vel = useRef(new THREE.Vector3())
   const euler = useMemo(() => new THREE.Euler(0, 0, 0, 'YXZ'), [])
   const bob = useRef(0)
-  const plc = useMemo(() => new PointerLockControls(camera, gl.domElement), [camera, gl])
+  const controls = useRef<PointerLockControls | null>(null)
   const aimT = useRef(0)
 
   useEffect(() => {
+    const plc = new PointerLockControls(camera, gl.domElement)
+    controls.current = plc
     const onLock = () => useStore.getState().set({ locked: true })
     const onUnlock = () => useStore.getState().set({ locked: false, aimHotspot: null })
     plc.addEventListener('lock', onLock)
@@ -64,14 +66,19 @@ function WalkControls({ keys, modal }: { keys: ReadonlySet<string>; modal: boole
       plc.removeEventListener('unlock', onUnlock)
       document.removeEventListener('click', handler)
       plc.disconnect()
+      if (document.pointerLockElement === gl.domElement) plc.unlock()
+      if (plc.isLocked) onUnlock()
+      controls.current = null
     }
-  }, [plc])
+  }, [camera, gl])
 
   useEffect(() => {
+    const plc = controls.current
+    if (!plc) return
     plc.enabled = active
     if (modal) vel.current.set(0, 0, 0)
     if (!active && plc.isLocked) plc.unlock()
-  }, [active, modal, plc])
+  }, [active, modal, camera, gl])
 
   useEffect(() => {
     setEvents({
