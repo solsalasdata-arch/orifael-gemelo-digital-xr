@@ -1,5 +1,48 @@
 import { expect, test } from '@playwright/test'
 
+test('exposes the presentation as one main landmark', async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 850 })
+  await page.goto('/')
+  await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toBeVisible()
+  await expect(page.getByRole('button', { name: /Abrir Gemelo 3D/ })).toBeInViewport({ ratio: 1 })
+})
+
+test('follows the client tour, inspection controls and WebXR fallback', async ({ page }) => {
+  test.setTimeout(360_000)
+  await page.setViewportSize({ width: 640, height: 400 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'xr', { value: undefined, configurable: true })
+  })
+  await page.goto('/?lite')
+  const enter = page.getByRole('button', { name: 'Hacer visita guiada' })
+  await enter.press('Enter')
+  const tour = page.getByRole('complementary', { name: 'Visita guiada' })
+  await expect(tour.getByRole('heading', { name: 'Acceso logístico' })).toBeVisible({ timeout: 90_000 })
+  await tour.getByRole('button', { name: 'Siguiente' }).press('Enter')
+  await expect(tour.getByRole('heading', { name: 'Pasillo de stock' })).toBeVisible()
+  const photo = tour.getByRole('button', { name: 'Foto del lugar' })
+  await photo.focus()
+  await page.keyboard.press('Space')
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(photo).toBeFocused()
+  await page.getByRole('button', { name: /Panel de control/ }).press('Enter')
+  const orbit = page.getByRole('button', { name: /Vista Orbital.*Maqueta aérea/ })
+  const walk = page.getByRole('button', { name: /Recorrido Peatonal/ })
+  await expect(walk).toHaveAttribute('aria-pressed', 'true')
+  await orbit.press('Enter')
+  await expect(orbit).toHaveAttribute('aria-pressed', 'true', { timeout: 30_000 })
+  const xray = page.getByRole('button', { name: /Vista Estructural \/ Rayos X/ })
+  await xray.press('Enter')
+  await expect(xray).toHaveAttribute('aria-pressed', 'true', { timeout: 30_000 })
+  await page.getByRole('button', { name: /Enter VR/ }).press('Enter')
+  await expect(page.getByRole('status').filter({ hasText: /WebXR no disponible/ })).toBeVisible()
+  await page.getByRole('button', { name: /Volver.*Presentación/i }).press('Enter')
+  await expect(enter).toBeFocused()
+  await expect(page).not.toHaveURL(/view=3d|tour=/)
+})
+
 test('opens the deep link and returns to the presentation', async ({ page }) => {
   test.setTimeout(90_000)
   await page.setViewportSize({ width: 960, height: 540 })
