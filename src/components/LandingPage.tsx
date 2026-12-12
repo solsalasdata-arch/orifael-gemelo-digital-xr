@@ -185,14 +185,14 @@ export function LandingPage({ onEnter, onTour }: { onEnter: MouseEventHandler<HT
   return (
     <div ref={scroller} className="landing h-full w-full overflow-x-hidden overflow-y-auto" style={{ background: INK, color: STONE }}>
       <nav className="sticky top-0 z-50 border-b border-white/10 backdrop-blur-md" style={{ background: 'rgba(9,13,22,0.82)' }}>
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-5 py-3.5 lg:flex-nowrap lg:px-8">
+        <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-2 px-3 py-3.5 sm:px-5 lg:flex lg:justify-between lg:px-8">
           <button
             onClick={() => scroller.current?.scrollTo({ top: 0, behavior })}
-            className="font-mono text-[10px] font-medium tracking-[0.14em] whitespace-nowrap text-white sm:text-[12px] sm:tracking-[0.18em]"
+            className="justify-self-start text-left font-mono text-[10px] font-medium tracking-[0.14em] text-white sm:text-[12px] sm:tracking-[0.18em] lg:whitespace-nowrap"
           >
             ORIFAEL <span style={{ color: MINT }}>·</span> DIGITAL TWIN XR
           </button>
-          <div className="order-last hidden w-full items-center justify-between gap-3 text-[13px] text-slate-300 md:flex lg:order-none lg:w-auto lg:gap-7">
+          <div className="order-last col-span-2 hidden w-full items-center justify-between gap-3 text-[13px] text-slate-300 md:flex lg:order-none lg:w-auto lg:gap-7">
             {NAV.map(([id, l], i) => (
               <button key={id} onClick={() => goTo(id)} className="whitespace-nowrap transition hover:text-white">
                 <span className="mr-1.5 font-mono text-[10px] text-slate-400">0{i + 1}</span>
