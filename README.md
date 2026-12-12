@@ -36,11 +36,11 @@ npm ci
 npm run dev      # desarrollo
 npm run lint
 npm test
-npm run build    # genera dist/ (base relativa './', apto GitHub Pages)
+npm run build    # genera dist/ con rutas de recursos relativas
 npm run preview
 ```
 
-La URL canónica declarada es [Vercel](https://orifael-xr.vercel.app/). El workflow **Deploy to GitHub Pages** publica un [espejo en Pages](https://solsalasdata-arch.github.io/orifael-gemelo-digital-xr/); Pages debe estar habilitado con GitHub Actions como fuente en la configuración del repositorio. Para preview local usá `localhost`; para un host remoto propio, configurá únicamente ese nombre con `__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS`.
+La URL canónica es [Vercel](https://orifael-xr.vercel.app/). Para preview local usá `localhost`; para un host remoto propio, configurá únicamente ese nombre con `__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS`.
 
 La portada abre la presentación y el comparador de fachada. Elegí **Abrir Gemelo 3D** o agregá `?view=3d` para entrar directamente; **Volver a presentación** cierra el visor.
 
